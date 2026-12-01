@@ -179,7 +179,7 @@ export function HomePage() {
             </h2>
             <p className={styles.newsletterIntroText}>
               I write about technology, philosophy, bitcoin, and whatever else I
-              find worth exploring.
+              find to be worth exploring.
             </p>
           </div>
 
