@@ -1,28 +1,29 @@
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xs);
+  gap: 5px;
   font-weight: 500;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
   white-space: nowrap;
   font-family: var(--font-sans);
+  letter-spacing: -0.005em;
 }
 
 /* Sizes */
 .small {
-  padding: 2px 8px;
-  font-size: var(--text-xs);
+  padding: 2px 9px;
+  font-size: 0.72rem;
 }
 
 .medium {
   padding: 4px 12px;
-  font-size: var(--text-sm);
+  font-size: 0.8125rem;
 }
 
 .large {
   padding: 6px 16px;
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
 }
 
 /* Variants */
@@ -58,20 +59,8 @@
 
 .outline {
   background: transparent;
-  border: 1px solid var(--border-subtle);
+  border-color: var(--border-subtle);
   color: var(--text-secondary);
-}
-
-.primary,
-.success,
-.warning,
-.error,
-.info,
-.purple,
-.cyan,
-.node,
-.exchange {
-  border-color: color-mix(in srgb, currentColor 35%, transparent);
 }
 
 .purple {
@@ -105,15 +94,14 @@
   height: 1em;
 }
 
-/* Mobile styles */
 @media (max-width: 480px) {
   .large {
     padding: 4px 12px;
     font-size: var(--text-sm);
   }
-  
+
   .medium {
-    padding: 2px 8px;
+    padding: 3px 10px;
     font-size: var(--text-xs);
   }
 }

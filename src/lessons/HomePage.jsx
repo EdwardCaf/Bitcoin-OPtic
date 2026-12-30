@@ -1,259 +1,92 @@
-import { useState } from "react";
-import {
-  ArrowRight,
-  Mail,
-  Check,
-  Globe,
-} from "lucide-react";
-import { Button } from "../components/common";
-import { useMailerLiteOnVisible } from "../hooks/useMailerLite";
+import { Link } from "react-router-dom";
+import { ArrowRight, ChevronRight } from "lucide-react";
+import { lessonSections } from "../data/lessonSearch";
+import { NewsletterSection } from "../components/newsletter/NewsletterSection";
+import { ConnectSection } from "../components/common/ConnectSection";
 import styles from "./HomePage.module.css";
 
-const XIcon = ({ size = 18 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
-    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-  </svg>
-);
-
-const MAILERLITE_SUBSCRIBE_ENDPOINT =
-  "https://assets.mailerlite.com/jsonp/2111034/forms/179249626676725407/subscribe";
+const PILLAR_DESCRIPTIONS = {
+  fundamentals: "Keys, wallets, backups, and how Bitcoin transactions move.",
+  "advanced-custody": "UTXO hygiene, on-chain privacy, and multi-signature security.",
+  protocol: "Proof-of-work mining, blocks, peer-to-peer consensus, and full nodes.",
+  layer2: "Instant Lightning payments, Liquid sidechain, and Chaumian eCash.",
+};
 
 export function HomePage() {
-  const [copied, setCopied] = useState(false);
-  const [newsletterEmail, setNewsletterEmail] = useState("");
-  const [newsletterStatus, setNewsletterStatus] = useState("idle");
-  const [newsletterError, setNewsletterError] = useState("");
-  const { targetRef: newsletterSectionRef } = useMailerLiteOnVisible({
-    rootMargin: "1000px 0px",
-  });
-
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText("edward@bitcoinmentor.io");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const submitNewsletter = async (email) => {
-    if (typeof window === "undefined") {
-      throw new Error("Newsletter signup is only available in the browser.");
-    }
-
-    const params = new URLSearchParams({
-      "fields[email]": email,
-      "ml-submit": "1",
-      anticsrf: "true",
-    });
-
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
-
-    try {
-      const response = await fetch(
-        `${MAILERLITE_SUBSCRIBE_ENDPOINT}?${params.toString()}`,
-        {
-          method: "GET",
-          headers: {
-            Accept: "application/json, text/plain, */*",
-          },
-          signal: controller.signal,
-        },
-      );
-
-      if (!response.ok) {
-        throw new Error("Unable to subscribe right now. Please try again.");
-      }
-
-      const contentType = response.headers.get("content-type") || "";
-
-      if (contentType.includes("application/json")) {
-        return response.json();
-      }
-
-      return {
-        success: response.ok,
-        message: await response.text(),
-      };
-    } catch (error) {
-      if (error?.name === "AbortError") {
-        throw new Error("The request timed out. Please try again.");
-      }
-
-      throw new Error("Unable to connect to MailerLite. Please try again.");
-    } finally {
-      window.clearTimeout(timeoutId);
-    }
-  };
-
-  const getNewsletterOutcome = (response) => {
-    const rawMessage =
-      typeof response === "string"
-        ? response
-        : response?.msg || response?.message || response?.error || "";
-    const message = String(rawMessage)
-      .replace(/<[^>]*>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-    const wasSuccessful =
-      response?.success === true ||
-      response?.success === "true" ||
-      response?.status === "success" ||
-      response?.result === "success" ||
-      /success/i.test(message) ||
-      /thank you/i.test(message) ||
-      /already/i.test(message);
-
-    return { wasSuccessful, message };
-  };
-
-  const handleNewsletterSubmit = async (event) => {
-    event.preventDefault();
-
-    const email = newsletterEmail.trim();
-    const isEmailValid = /^\S+@\S+\.\S+$/.test(email);
-
-    setNewsletterError("");
-
-    if (!isEmailValid) {
-      setNewsletterStatus("error");
-      setNewsletterError("Please enter a valid email address.");
-      return;
-    }
-
-    setNewsletterStatus("loading");
-
-    try {
-      const response = await submitNewsletter(email);
-      const { wasSuccessful, message } = getNewsletterOutcome(response);
-
-      if (wasSuccessful) {
-        setNewsletterStatus("success");
-        setNewsletterEmail("");
-        return;
-      }
-
-      setNewsletterStatus("error");
-      setNewsletterError(
-        message || "Unable to subscribe right now. Please try again.",
-      );
-    } catch (error) {
-      setNewsletterStatus("error");
-      setNewsletterError(
-        error?.message || "Unable to subscribe right now. Please try again.",
-      );
-    }
-  };
-
   return (
     <div className={styles.container}>
-      {/* Hero Section */}
+      {/* Open Apple-style Hero */}
       <section className={styles.hero}>
-        <div className={styles.heroContent}>
-          <h1 className={styles.heroTitle}>
-            <span className={styles.heroTitleLine}>Welcome to</span>
-            <span className={styles.heroTitleMain}>
-              The Bitcoin <span className={styles.heroHighlight}>OP</span>tic
-            </span>
-          </h1>
+        <p className={styles.heroEyebrow}>Interactive Bitcoin Knowledge Base</p>
+        <h1 className={styles.heroTitle}>
+          The Bitcoin <span className={styles.heroHighlight}>OP</span>tic
+        </h1>
+        <p className={styles.heroText}>
+          See Bitcoin clearly through interactive visualizations. Explore 14
+          structured lessons on self-custody, privacy, protocol mechanics, and
+          Layer 2—completely free.
+        </p>
+        <div className={styles.heroActions}>
+          <Link to="/lessons/what-is-bitcoin" className={styles.heroPrimaryCta}>
+            <span>Start Learning</span>
+            <ArrowRight size={17} />
+          </Link>
+          <Link to="/resources" className={styles.heroSecondaryCta}>
+            <span>Explore Resources</span>
+          </Link>
+        </div>
+      </section>
 
-          <p className={styles.heroText}>
-            Learn Bitcoin through beautiful visualizations. Explore lessons on
-            wallets, privacy, Lightning payments, and more. Master the
-            technology, all completely for free.
+      {/* 4-Pillar Knowledge Base Grid */}
+      <section className={styles.curriculumSection} aria-labelledby="curriculum-heading">
+        <div className={styles.sectionHeader}>
+          <h2 id="curriculum-heading" className={styles.sectionHeading}>
+            Explore the Curriculum
+          </h2>
+          <p className={styles.sectionSubheading}>
+            Start from the fundamentals or jump directly to any topic.
           </p>
         </div>
-      </section>
 
-      {/* Newsletter Section */}
-      <section
-        ref={newsletterSectionRef}
-        className={styles.newsletterSection}
-      >
-        <div className={styles.newsletterShell}>
-          <div className={styles.newsletterIntro}>
-            <p className={styles.newsletterIntroEyebrow}>
-              Ideas worth thinking about
-            </p>
-            <h2 className={styles.newsletterIntroTitle}>
-              <span className={styles.newsletterHeadingMain}>Edward&apos;s</span>{" "}
-              <span className={styles.newsletterTitleAccent}>Newsletter</span>
-            </h2>
-            <p className={styles.newsletterIntroText}>
-              I write about technology, philosophy, bitcoin, and whatever else I
-              find to be worth exploring.
-            </p>
-          </div>
-
-          <div className={styles.newsletterCardWrap}>
-            <div className={styles.newsletterSignup}>
-              <p className={styles.newsletterTitle}>Follow my curiosity</p>
-              <p className={styles.newsletterPromo}>
-                Occasional notes on ideas, tools, books, conversations, and
-                anything else that changes how I see the world.
-              </p>
-              <div className={styles.newsletterMeta}>
-                <span>1-2 emails/month</span>
-                <span>100% Free</span>
+        <div className={styles.pillarGrid}>
+          {lessonSections.map((group) => (
+            <div key={group.id} className={styles.pillarCard}>
+              <div className={styles.pillarHeader}>
+                <h3 className={styles.pillarTitle}>{group.title}</h3>
+                <span className={styles.pillarCount}>
+                  {group.lessons.length} lessons
+                </span>
               </div>
-              <form
-                className={styles.newsletterForm}
-                onSubmit={handleNewsletterSubmit}
-              >
-                <label
-                  htmlFor="newsletter-email"
-                  className={styles.newsletterLabel}
-                >
-                  Email
-                </label>
-                <input
-                  id="newsletter-email"
-                  type="email"
-                  value={newsletterEmail}
-                  onChange={(event) => {
-                    setNewsletterEmail(event.target.value);
-                    if (newsletterStatus !== "idle") {
-                      setNewsletterStatus("idle");
-                      setNewsletterError("");
-                    }
-                  }}
-                  placeholder="you@example.com"
-                  className={styles.newsletterInput}
-                  required
-                  disabled={newsletterStatus === "loading"}
-                />
-                <Button
-                  type="submit"
-                  size="medium"
-                  icon={<Mail size={16} />}
-                  className={styles.newsletterButton}
-                  loading={newsletterStatus === "loading"}
-                >
-                  Subscribe
-                </Button>
-              </form>
-              {newsletterStatus === "success" && (
-                <p className={styles.newsletterSuccess}>
-                  <span className={styles.newsletterSuccessPrimary}>
-                    <Check size={16} />
-                    Thanks for subscribing.
-                  </span>
-                  <span>Check your inbox to confirm your subscription.</span>
-                </p>
-              )}
-              {newsletterStatus === "error" && (
-                <p
-                  className={styles.newsletterError}
-                  role="alert"
-                  aria-live="assertive"
-                >
-                  {newsletterError}
-                </p>
-              )}
+              <p className={styles.pillarDesc}>
+                {PILLAR_DESCRIPTIONS[group.id]}
+              </p>
+              <ul className={styles.pillarLessons}>
+                {group.lessons.map((lesson) => {
+                  const Icon = lesson.icon;
+                  return (
+                    <li key={lesson.id}>
+                      <Link to={lesson.path} className={styles.pillarLessonLink}>
+                        <span className={styles.pillarLessonIcon}>
+                          <Icon size={15} />
+                        </span>
+                        <span className={styles.pillarLessonTitle}>
+                          {lesson.title}
+                        </span>
+                        <ChevronRight size={14} className={styles.pillarLessonArrow} />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* Personal Introduction */}
+      {/* Shared Newsletter Section */}
+      <NewsletterSection />
+
+      {/* 1-on-1 Mentoring Section */}
       <section
         className={styles.mentorSection}
         aria-labelledby="mentor-heading"
@@ -285,10 +118,10 @@ export function HomePage() {
               className={styles.mentorButtonLink}
             >
               <span>Book Your Free Session</span>
-              <ArrowRight size={20} />
+              <ArrowRight size={17} />
             </a>
             <p className={styles.mentorCtaSubtext}>
-              15-minute call &bull; No commitment &bull; 100% free
+              15-minute call &middot; No commitment &middot; 100% free
             </p>
           </div>
         </div>
@@ -329,40 +162,8 @@ export function HomePage() {
         </aside>
       </section>
 
-      {/* Footer Contact */}
-      <section className={styles.footerContact}>
-        <span className={styles.footerLabel}>Connect with me</span>
-        <div className={styles.footerLinks}>
-          <a
-            href="https://x.com/LiveFreeBTC"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.footerLink}
-          >
-            <XIcon size={18} />
-            <span className={styles.emailText}>@LiveFreeBTC</span>
-          </a>
-          <a
-            href="https://primal.net/edward"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.footerLink}
-          >
-            <Globe size={18} />
-            <span className={styles.emailText}>Nostr</span>
-          </a>
-          <button
-            onClick={handleCopyEmail}
-            className={styles.footerLink}
-            type="button"
-          >
-            {copied ? <Check size={18} /> : <Mail size={18} />}
-            <span className={styles.emailText}>
-              {copied ? "Copied!" : "edward@bitcoinmentor.io"}
-            </span>
-          </button>
-        </div>
-      </section>
+      {/* Shared Connect Footer */}
+      <ConnectSection />
     </div>
   );
 }

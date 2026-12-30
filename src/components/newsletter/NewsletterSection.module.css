@@ -1,15 +1,13 @@
 .newsletterSection {
   margin-bottom: var(--spacing-2xl);
-  border-radius: var(--radius-lg);
-  border: 1px solid color-mix(in srgb, var(--info) 40%, var(--border-subtle));
-  border-top: 3px solid var(--info);
-  background: var(--info-bg);
-  box-shadow: var(--surface-card-shadow);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
 }
 
 .standalone {
   margin: clamp(2rem, 5vw, 4rem) auto;
-  width: min(1040px, calc(100% - 2rem));
+  width: min(980px, calc(100% - 2rem));
 }
 
 .newsletterShell {
@@ -17,7 +15,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(1.5rem, 4vw, 3rem);
   align-items: center;
-  padding: clamp(1.25rem, 3vw, 2rem);
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
 }
 
 .newsletterIntro {
@@ -26,19 +24,21 @@
 
 .newsletterIntroEyebrow {
   margin: 0;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--info);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bitcoin-orange);
 }
 
 .newsletterIntroTitle {
-  margin: 0.5rem 0 0;
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  margin: 10px 0 0;
+  font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.028em;
   color: var(--text-primary);
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
 }
 
 .newsletterHeadingMain {
@@ -46,14 +46,14 @@
 }
 
 .newsletterTitleAccent {
-  color: var(--info);
+  color: var(--bitcoin-orange);
 }
 
 .newsletterIntroText {
-  margin: 0.9rem 0 0;
-  max-width: 40ch;
-  font-size: var(--text-base);
-  line-height: 1.7;
+  margin: 12px 0 0;
+  max-width: 42ch;
+  font-size: 0.96875rem;
+  line-height: 1.65;
   color: var(--text-secondary);
 }
 
@@ -64,44 +64,51 @@
 }
 
 .newsletterSignup {
-  padding: clamp(1rem, 2vw, 1.5rem);
-  background: var(--bg-secondary);
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  box-shadow: var(--surface-card-shadow);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
 }
 
 .newsletterTitle {
   margin: 0;
   color: var(--text-primary);
+  font-family: var(--font-display);
   font-weight: 600;
-  font-size: var(--text-lg);
-  line-height: 1.4;
+  font-size: 1.0625rem;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
 }
 
 .newsletterPromo {
-  margin: 0.55rem 0 0;
+  margin: 6px 0 0;
   max-width: 46ch;
   color: var(--text-secondary);
-  font-size: var(--text-sm);
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 
 .newsletterMeta {
-  margin-top: 0.75rem;
+  margin-top: 12px;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-md);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.newsletterMeta span + span::before {
+  content: "·";
+  margin-right: 8px;
 }
 
 .newsletterForm {
-  margin-top: 1rem;
+  margin-top: 16px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: 8px;
 }
 
 .newsletterLabel {
@@ -118,13 +125,13 @@
 
 .newsletterInput {
   min-width: 0;
-  height: 46px;
-  padding: 0 0.8rem;
-  border-radius: var(--radius-md);
+  height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
   border: 1px solid var(--border-medium);
   background: var(--bg-primary);
   color: var(--text-primary);
-  font-size: var(--text-base);
+  font-size: 0.9375rem;
   font-family: var(--font-sans);
   transition: border-color var(--transition-fast);
 }
@@ -139,44 +146,48 @@
 }
 
 .newsletterButton {
-  height: 46px;
-  padding: 0 var(--spacing-md);
+  height: 44px;
+  padding: 0 20px;
 }
 
 .newsletterSuccess {
-  margin: var(--spacing-sm) 0 0;
+  margin: 12px 0 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: var(--text-sm);
+  font-size: 0.875rem;
   color: var(--success);
 }
 
 .newsletterSuccessPrimary {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 6px;
   font-weight: 600;
 }
 
 .newsletterError {
-  margin: var(--spacing-sm) 0 0;
-  font-size: var(--text-sm);
+  margin: 12px 0 0;
+  font-size: 0.875rem;
   color: var(--error);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 860px) {
   .newsletterShell {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 600px) {
   .newsletterShell {
-    padding: var(--spacing-md);
+    padding: 1.25rem;
   }
 
   .newsletterForm {
     grid-template-columns: 1fr;
+  }
+
+  .newsletterButton {
+    width: 100%;
   }
 }

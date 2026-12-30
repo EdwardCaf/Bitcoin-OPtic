@@ -61,9 +61,9 @@ export const pulse = {
 export const glow = {
   animate: {
     boxShadow: [
-      '0 0 10px rgba(247, 147, 26, 0.2)',
-      '0 0 20px rgba(247, 147, 26, 0.4)',
-      '0 0 10px rgba(247, 147, 26, 0.2)'
+      '0 0 0 0 color-mix(in srgb, var(--bitcoin-orange) 18%, transparent)',
+      '0 0 0 4px color-mix(in srgb, var(--bitcoin-orange) 22%, transparent)',
+      '0 0 0 0 color-mix(in srgb, var(--bitcoin-orange) 18%, transparent)'
     ],
     transition: {
       duration: 2,

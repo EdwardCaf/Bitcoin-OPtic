@@ -1,39 +1,45 @@
 /* The Bitcoin OPtic - Global Styles */
-/* Fonts loaded via index.html with preconnect for better performance */
+/* Apple-inspired knowledge database design system */
 
 :root {
-    color-scheme: dark;
+    color-scheme: light;
 
-    /* Layered near-black surfaces keep the interface calm and legible. */
-    --bg-primary: #090909;
-    --bg-secondary: #151515;
-    --bg-tertiary: #1e1e1e;
-    --bg-elevated: #272727;
-    --bg-hover: #303030;
+    /* Clean, high-clarity light surfaces */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f7;
+    --bg-tertiary: #ebebf0;
+    --bg-elevated: #ffffff;
+    --bg-hover: rgba(0, 0, 0, 0.045);
 
-    /* Keep tinted surfaces distinct in dark mode and airy in light mode. */
-    --surface-tint-strength: 12%;
+    /* Translucent frosted glass for sticky chrome */
+    --glass-bg: rgba(255, 255, 255, 0.78);
+    --glass-border: rgba(0, 0, 0, 0.08);
 
-    --bitcoin-orange: #ffad52;
-    --bitcoin-orange-light: #ffc078;
-    --bitcoin-orange-dark: #ee9a3c;
-    --bitcoin-orange-hover: #ffc078;
+    /* Subtle tint strength keeps semantic surfaces calm */
+    --surface-tint-strength: 8%;
+
+    /* Disciplined single primary accent (Bitcoin orange, WCAG AA+ on light) */
+    --bitcoin-orange: #c45100;
+    --bitcoin-orange-light: #9e3f00;
+    --bitcoin-orange-dark: #9e3f00;
+    --bitcoin-orange-hover: #a84400;
     --bitcoin-orange-glow: transparent;
-    --bitcoin-orange-subtle: color-mix(in srgb, var(--bitcoin-orange) var(--surface-tint-strength), var(--bg-secondary));
-    --accent-fill: var(--bitcoin-orange);
-    --accent-ink: #241e18;
+    --bitcoin-orange-subtle: color-mix(in srgb, #f7931a 10%, var(--bg-secondary));
+    --accent-fill: #d95f02;
+    --accent-ink: #ffffff;
     --terminal-green: var(--success);
     --terminal-grid: var(--border-subtle);
 
-    /* Semantic colors retain meaning in the interactive lessons. */
-    --success: #83d69b;
-    --error: #ff9b91;
-    --warning: #edc36a;
-    --info: #83bbf3;
-    --purple: #c7a7f7;
-    --cyan: #65d4c2;
-    --node: #eb9ec7;
-    --exchange: #79d3ae;
+    /* Semantic colors reserved for interactive data, badges, and status */
+    --success: #1d7a3c;
+    --error: #c92a2a;
+    --warning: #9a6700;
+    --info: #0066cc;
+    --purple: #6e3fb5;
+    --cyan: #0b7285;
+    --node: #a61e69;
+    --exchange: #0f766e;
+
     --success-bg: color-mix(in srgb, var(--success) var(--surface-tint-strength), var(--bg-secondary));
     --error-bg: color-mix(in srgb, var(--error) var(--surface-tint-strength), var(--bg-secondary));
     --warning-bg: color-mix(in srgb, var(--warning) var(--surface-tint-strength), var(--bg-secondary));
@@ -43,21 +49,23 @@
     --node-bg: color-mix(in srgb, var(--node) var(--surface-tint-strength), var(--bg-secondary));
     --exchange-bg: color-mix(in srgb, var(--exchange) var(--surface-tint-strength), var(--bg-secondary));
 
-    --text-primary: #faf8f4;
-    --text-secondary: #dedbd5;
-    --text-muted: #bdb9b2;
-    --text-inverse: #090909;
+    /* Ink hierarchy */
+    --text-primary: #1d1d1f;
+    --text-secondary: #424245;
+    --text-muted: #6e6e73;
+    --text-inverse: #ffffff;
 
-    --border-subtle: #55524e;
-    --border-medium: #89847d;
+    /* Hairline translucent borders */
+    --border-subtle: rgba(0, 0, 0, 0.08);
+    --border-medium: rgba(0, 0, 0, 0.16);
     --border-accent: var(--bitcoin-orange);
-    --focus-ring: var(--bitcoin-orange);
+    --focus-ring: #0066cc;
 
-    /* Soft depth separates cards without decorative glow. */
-    --shadow-color: rgb(0 0 0 / 0.22);
-    --shadow-sm: 0 2px 4px var(--shadow-color);
-    --shadow-md: 0 4px 12px var(--shadow-color);
-    --shadow-lg: 0 8px 24px var(--shadow-color);
+    /* Soft ambient elevation */
+    --shadow-color: rgba(0, 0, 0, 0.06);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.10), 0 2px 8px rgba(0, 0, 0, 0.05);
     --surface-card-shadow: var(--shadow-sm);
     --shadow-glow: 0 0 0 transparent;
 
@@ -70,20 +78,21 @@
     --spacing-2xl: 48px;
     --spacing-3xl: 64px;
 
-    /* Border radius */
-    --radius-sm: 4px;
-    --radius-md: 6px;
-    --radius-lg: 8px;
-    --radius-xl: 10px;
+    /* Continuous, refined radii */
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
     --radius-full: 999px;
 
-    /* Typography */
+    /* Typography: Apple native system stack with Inter fallback */
     --font-sans:
-        "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-        sans-serif;
-    /* Monospace is reserved for code, addresses, and numeric readouts. */
-    --font-mono: "JetBrains Mono", ui-monospace, monospace;
-    --font-display: "Fraunces", Georgia, serif;
+        -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI",
+        Roboto, Helvetica, Arial, sans-serif;
+    --font-display:
+        -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI",
+        Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
     --text-xs: 0.75rem;
     --text-sm: 0.875rem;
@@ -94,7 +103,7 @@
     --text-2xl: 1.5rem;
     --text-3xl: 2rem;
 
-    /* Compatibility aliases used across modules */
+    /* Compatibility aliases used across interactive lesson modules */
     --primary: var(--bitcoin-orange);
     --primary-light: var(--bitcoin-orange-light);
     --primary-dark: var(--bitcoin-orange-dark);
@@ -136,53 +145,61 @@
     --font-size-2xl: var(--text-2xl);
 
     /* Transitions */
-    --transition-fast: 150ms ease;
-    --transition-base: 200ms ease;
-    --transition-slow: 300ms ease;
+    --transition-fast: 150ms cubic-bezier(0.25, 0.1, 0.25, 1);
+    --transition-base: 220ms cubic-bezier(0.25, 0.1, 0.25, 1);
+    --transition-slow: 320ms cubic-bezier(0.25, 0.1, 0.25, 1);
 
     /* Layout */
-    --sidebar-width: 220px;
-    --header-height: 64px;
-
-    /* Breakpoints (for reference - CSS custom properties can't be used in media queries)
-   * --breakpoint-sm: 480px   (small mobile)
-   * --breakpoint-md: 640px   (large mobile)
-   * --breakpoint-lg: 768px   (tablet)
-   * --breakpoint-xl: 1024px  (desktop)
-   */
+    --sidebar-width: 252px;
+    --header-height: 56px;
 }
 
-:root[data-theme="light"] {
-    color-scheme: light;
-    /* Near-white surfaces keep panels light while text and borders define them. */
-    --bg-primary: #f7f5f0;
-    --bg-secondary: #ffffff;
-    --bg-tertiary: #f6f4ef;
-    --bg-elevated: #f2efe8;
-    --bg-hover: #eeebe3;
-    --surface-tint-strength: 6%;
+:root[data-theme="dark"] {
+    color-scheme: dark;
 
-    --bitcoin-orange: #a3420b;
-    --bitcoin-orange-light: #7f3008;
-    --bitcoin-orange-dark: #7f3008;
-    --bitcoin-orange-hover: #7f3008;
-    --accent-ink: #fffaf4;
-    --success: #236b38;
-    --error: #ac3028;
-    --warning: #805900;
-    --info: #225f9e;
-    --purple: #79409c;
-    --cyan: #086b5c;
-    --node: #a03268;
-    --exchange: #176b47;
+    /* True Apple dark surfaces */
+    --bg-primary: #000000;
+    --bg-secondary: #141416;
+    --bg-tertiary: #1d1d20;
+    --bg-elevated: #242428;
+    --bg-hover: rgba(255, 255, 255, 0.06);
 
-    --text-primary: #1d1915;
-    --text-secondary: #3c352d;
-    --text-muted: #51483e;
-    --text-inverse: #fffdf9;
-    --border-subtle: #b3a38f;
-    --border-medium: #7d6a53;
-    --shadow-color: rgb(70 44 17 / 0.10);
+    --glass-bg: rgba(20, 20, 22, 0.78);
+    --glass-border: rgba(255, 255, 255, 0.10);
+
+    --surface-tint-strength: 12%;
+
+    --bitcoin-orange: #ff9f2e;
+    --bitcoin-orange-light: #ffb55c;
+    --bitcoin-orange-dark: #f08a18;
+    --bitcoin-orange-hover: #ffb55c;
+    --bitcoin-orange-subtle: color-mix(in srgb, var(--bitcoin-orange) 14%, var(--bg-secondary));
+    --accent-fill: #ff9f2e;
+    --accent-ink: #111112;
+
+    --success: #32d74b;
+    --error: #ff6961;
+    --warning: #ffd60a;
+    --info: #409cff;
+    --purple: #bf5af2;
+    --cyan: #64d2ff;
+    --node: #ff6482;
+    --exchange: #5ac8fa;
+
+    --text-primary: #f5f5f7;
+    --text-secondary: #c7c7cc;
+    --text-muted: #8e8e93;
+    --text-inverse: #000000;
+
+    --border-subtle: rgba(255, 255, 255, 0.10);
+    --border-medium: rgba(255, 255, 255, 0.18);
+    --focus-ring: #409cff;
+
+    --shadow-color: rgba(0, 0, 0, 0.45);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.65);
+    --surface-card-shadow: none;
 }
 
 /* Mobile utility: horizontal scroll container */
@@ -214,9 +231,10 @@
 }
 
 html {
-    font-size: 17px;
+    font-size: 16px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     overflow-x: hidden;
 }
 
@@ -224,7 +242,7 @@ body {
     font-family: var(--font-sans);
     background-color: var(--bg-primary);
     color: var(--text-primary);
-    line-height: 1.6;
+    line-height: 1.65;
     min-height: 100vh;
     min-height: 100dvh;
     transition:
@@ -245,7 +263,7 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-    background: var(--bg-secondary);
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -259,15 +277,14 @@ body {
 
 /* Selection */
 ::selection {
-    background-color: var(--accent-fill);
-    color: var(--accent-ink);
+    background-color: color-mix(in srgb, var(--bitcoin-orange) 24%, transparent);
+    color: var(--text-primary);
 }
 
 /* Focus styles */
-/* Specificity keeps keyboard focus visible on controls with local :focus resets. */
 :root :focus-visible {
     outline: 2px solid var(--focus-ring);
-    outline-offset: 3px;
+    outline-offset: 2px;
 }
 
 h1, h2, h3, h4, h5, h6,
@@ -277,6 +294,7 @@ button, input, select, textarea, summary, th {
 
 h1, h2 {
     font-family: var(--font-display);
+    letter-spacing: -0.028em;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -293,11 +311,16 @@ input, select, textarea {
     opacity: 1;
 }
 
-/* Keep descriptive links recognizable within lesson prose. */
+/* Keep descriptive links recognizable within lesson prose */
 p a, li a:not([class]) {
     text-decoration: underline;
-    text-underline-offset: 0.18em;
+    text-underline-offset: 0.2em;
     text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, var(--bitcoin-orange) 45%, transparent);
+}
+
+p a:hover, li a:not([class]):hover {
+    text-decoration-color: var(--bitcoin-orange);
 }
 
 svg.lucide {
@@ -319,10 +342,11 @@ a:hover {
 /* Code */
 code {
     font-family: var(--font-mono);
-    font-size: 0.9em;
-    background-color: var(--bg-tertiary);
-    padding: 0.2em 0.4em;
-    border-radius: var(--radius-sm);
+    font-size: 0.88em;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    padding: 0.14em 0.42em;
+    border-radius: 6px;
 }
 
 /* Utility classes */
@@ -342,7 +366,7 @@ code {
         opacity: 1;
     }
     50% {
-        opacity: 0.5;
+        opacity: 0.45;
     }
 }
 
@@ -367,7 +391,7 @@ code {
 @keyframes slideUp {
     from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(8px);
     }
     to {
         opacity: 1;

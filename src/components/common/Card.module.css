@@ -3,9 +3,9 @@
   overflow: hidden;
   background: var(--bg-secondary);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--surface-card-shadow);
-  transition: background-color var(--transition-base), border-color var(--transition-base);
+  transition: background-color var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
 }
 
 /* Variants */
@@ -15,29 +15,29 @@
 
 .elevated {
   background: var(--bg-elevated);
-  box-shadow: var(--surface-card-shadow);
+  box-shadow: var(--shadow-md);
 }
 
 .outlined {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-medium);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
   box-shadow: none;
 }
 
 .gradient {
-  background: var(--bitcoin-orange-subtle);
-  border-color: color-mix(in srgb, var(--bitcoin-orange) 45%, var(--border-subtle));
+  background: var(--bg-secondary);
+  border-color: var(--border-subtle);
 }
 
 .interactive {
-  background: var(--info-bg);
-  border: 1px solid color-mix(in srgb, var(--info) 45%, var(--border-subtle));
-  box-shadow: var(--surface-card-shadow);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
 }
 
 .warning {
   background: var(--warning-bg);
-  border: 1px solid var(--warning);
+  border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
 }
 
 /* Padding */
@@ -46,26 +46,26 @@
 }
 
 .padding-small {
-  padding: 0.75rem;
+  padding: 0.875rem;
 }
 
 .padding-medium {
-  padding: 1rem;
+  padding: 1.25rem;
 }
 
 .padding-large {
-  padding: clamp(1rem, 2.4vw, 1.5rem);
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
 }
 
 /* States */
 .hover:hover {
-  border-color: var(--bitcoin-orange);
-  box-shadow: var(--surface-card-shadow);
+  border-color: var(--border-medium);
+  box-shadow: var(--shadow-md);
 }
 
 .glow {
-  border-color: var(--border-accent);
-  box-shadow: var(--surface-card-shadow);
+  border-color: color-mix(in srgb, var(--bitcoin-orange) 45%, var(--border-subtle));
+  box-shadow: var(--shadow-md);
 }
 
 .clickable {
@@ -73,7 +73,8 @@
 }
 
 .clickable:hover {
-  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+  background: var(--bg-elevated);
+  border-color: var(--border-medium);
 }
 
 /* Parts */
@@ -86,16 +87,16 @@
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
-  letter-spacing: -0.025em;
-  font-family: var(--font-sans);
-  line-height: 1.4;
+  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  line-height: 1.35;
 }
 
 .description {
   font-size: var(--text-sm);
   color: var(--text-secondary);
-  margin: var(--spacing-xs) 0 0;
-  line-height: 1.65;
+  margin: 6px 0 0;
+  line-height: 1.6;
 }
 
 .content {
@@ -114,17 +115,17 @@
 /* Mobile styles */
 @media (max-width: 480px) {
   .padding-large {
-    padding: var(--spacing-md);
+    padding: 1.125rem;
   }
-  
+
   .padding-medium {
-    padding: var(--spacing-sm);
+    padding: 1rem;
   }
-  
+
   .title {
     font-size: var(--text-base);
   }
-  
+
   .footer {
     flex-wrap: wrap;
   }

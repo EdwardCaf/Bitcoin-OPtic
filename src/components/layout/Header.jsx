@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, Menu, X, MessageSquareMore, Sun, Moon, Search } from 'lucide-react';
+import { Eye, Menu, X, Sun, Moon, Search, ArrowRight, CornerDownLeft } from 'lucide-react';
 import { useBlockHeight } from '../../hooks/useBlockHeight';
-import { searchLessons } from '../../data/lessonSearch';
+import { searchLessons, allLessons } from '../../data/lessonSearch';
 import styles from './Header.module.css';
+
+const QUICK_LESSONS = allLessons.slice(0, 6);
 
 export function Header({ sidebarOpen, onToggleSidebar, theme, onToggleTheme }) {
   const { blockHeight, isLoading, error } = useBlockHeight(10000);
@@ -12,345 +14,319 @@ export function Header({ sidebarOpen, onToggleSidebar, theme, onToggleTheme }) {
   const [showBlockModal, setShowBlockModal] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [showSearchResults, setShowSearchResults] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const statusRef = useRef(null);
-  const desktopSearchRef = useRef(null);
-  const mobileSearchRef = useRef(null);
-  const desktopSearchInputRef = useRef(null);
-  const mobileSearchInputRef = useRef(null);
-  const searchResults = searchLessons(query);
-  const isMobileViewport = typeof window !== 'undefined' && window.innerWidth <= 640;
+  const searchInputRef = useRef(null);
 
-  // Determine status display
+  const trimmedQuery = query.trim();
+  const hasQuery = trimmedQuery.length >= 2;
+  const searchResults = hasQuery ? searchLessons(trimmedQuery) : [];
+  const displayedItems = hasQuery
+    ? searchResults
+    : QUICK_LESSONS.map((lesson) => ({
+        type: 'lesson',
+        id: lesson.id,
+        title: lesson.title,
+        subtitle: lesson.sectionTitle,
+        description: lesson.description,
+        path: lesson.path,
+      }));
+
   const getStatusContent = () => {
-    if (isLoading && !blockHeight) {
+    if ((isLoading || error) && !blockHeight) {
       return {
-        text: 'Testnet Mode',
-        dotClass: styles.statusDotYellow
+        text: 'Testnet',
+        dotClass: styles.statusDotYellow,
       };
     }
-    
-    if (error && !blockHeight) {
-      return {
-        text: 'Testnet Mode',
-        dotClass: styles.statusDotYellow
-      };
-    }
-    
+
     return {
       text: `Block ${blockHeight.toLocaleString()}`,
-      dotClass: styles.statusDot
+      dotClass: styles.statusDot,
     };
   };
 
   const { text, dotClass } = getStatusContent();
 
-  // Handle click on status indicator (mobile only)
   const handleStatusClick = () => {
-    // Only toggle modal on mobile (when status text is hidden)
     if (window.innerWidth <= 640) {
-      setShowBlockModal(prev => !prev);
+      setShowBlockModal((prev) => !prev);
     }
   };
 
-  // Close modal when clicking outside
+  // Global Cmd+K / Ctrl+K / "/" shortcut for Spotlight search
   useEffect(() => {
-    if (!isSearchOpen) {
-      return;
-    }
+    const handleGlobalKeyDown = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+        return;
+      }
 
-    const activeInput = window.innerWidth <= 640 ? mobileSearchInputRef.current : desktopSearchInputRef.current;
-    activeInput?.focus();
+      if (
+        event.key === '/' &&
+        !isSearchOpen &&
+        !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) &&
+        !document.activeElement?.isContentEditable
+      ) {
+        event.preventDefault();
+        setIsSearchOpen(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [isSearchOpen]);
+
+  // Focus input & reset highlight when search opens
+  useEffect(() => {
+    if (isSearchOpen) {
+      setActiveIndex(0);
+      const id = window.setTimeout(() => searchInputRef.current?.focus(), 20);
+      return () => window.clearTimeout(id);
+    }
   }, [isSearchOpen]);
 
   useEffect(() => {
+    setActiveIndex(0);
+  }, [trimmedQuery]);
+
+  // Close mobile block modal on outside click
+  useEffect(() => {
+    if (!showBlockModal) return;
+
     const handleClickOutside = (event) => {
       if (statusRef.current && !statusRef.current.contains(event.target)) {
         setShowBlockModal(false);
       }
-
-      const clickedInsideDesktopSearch = desktopSearchRef.current?.contains(event.target);
-      const clickedInsideMobileSearch = mobileSearchRef.current?.contains(event.target);
-
-      if (!clickedInsideDesktopSearch && !clickedInsideMobileSearch) {
-        setIsSearchOpen(false);
-        setShowSearchResults(false);
-      }
     };
 
-    if (isSearchOpen || showBlockModal || showSearchResults) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [isSearchOpen, showBlockModal, showSearchResults]);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showBlockModal]);
 
-  const handleSearchChange = (event) => {
-    const nextQuery = event.target.value;
-    setQuery(nextQuery);
-    setShowSearchResults(nextQuery.trim().length >= 2);
-  };
-
-  const handleSearchToggle = () => {
-    setIsSearchOpen((prev) => {
-      const next = !prev;
-
-      if (!next) {
-        setShowSearchResults(false);
-      }
-
-      return next;
-    });
+  const closeSearch = () => {
+    setIsSearchOpen(false);
+    setQuery('');
+    setActiveIndex(0);
   };
 
   const handleSearchSelect = (path) => {
-    setQuery('');
-    setIsSearchOpen(false);
-    setShowSearchResults(false);
+    closeSearch();
     navigate(path);
   };
 
   const handleSearchKeyDown = (event) => {
     if (event.key === 'Escape') {
-      if (!query) {
-        setIsSearchOpen(false);
-      }
-
-      setShowSearchResults(false);
+      event.preventDefault();
+      closeSearch();
       return;
     }
 
-    if (event.key === 'Enter' && searchResults.length > 0) {
+    if (event.key === 'ArrowDown') {
       event.preventDefault();
-      handleSearchSelect(searchResults[0].path);
+      if (displayedItems.length > 0) {
+        setActiveIndex((prev) => (prev + 1) % displayedItems.length);
+      }
+      return;
+    }
+
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (displayedItems.length > 0) {
+        setActiveIndex((prev) => (prev - 1 + displayedItems.length) % displayedItems.length);
+      }
+      return;
+    }
+
+    if (event.key === 'Enter' && displayedItems[activeIndex]) {
+      event.preventDefault();
+      handleSearchSelect(displayedItems[activeIndex].path);
     }
   };
 
   return (
-    <header className={styles.header}>
-      <div className={styles.topBar}>
-        <div className={styles.left}>
-          <button 
-            className={styles.menuButton}
-            onClick={onToggleSidebar}
-            aria-label={sidebarOpen ? 'Close menu' : 'Open menu'}
-          >
-            {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-          
-          <Link to="/" className={styles.logoLink}>
-            <div className={styles.logo}>
-              <div className={styles.logoIcon}>
-                <Eye size={28} />
-              </div>
-              <div className={styles.logoText}>
+    <>
+      <header className={styles.header}>
+        <div className={styles.topBar}>
+          <div className={styles.left}>
+            <button
+              type="button"
+              className={styles.menuButton}
+              onClick={onToggleSidebar}
+              aria-label={sidebarOpen ? 'Close menu' : 'Open menu'}
+            >
+              {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+
+            <Link to="/" className={styles.logoLink}>
+              <div className={styles.logo}>
+                <div className={styles.logoIcon}>
+                  <Eye size={20} />
+                </div>
                 <span className={styles.logoTitle}>
                   <span className={styles.logoTitlePrefix}>The Bitcoin</span>
-                  <span className={styles.logoTitleBrand}><span className={styles.logoOrange}>OP</span>tic</span>
+                  <span className={styles.logoTitleBrand}>
+                    <span className={styles.logoOrange}>OP</span>tic
+                  </span>
                 </span>
-                <span className={styles.logoSubtitle}>See Bitcoin Clearly</span>
               </div>
-            </div>
-          </Link>
-        </div>
-        
-        <div className={styles.right}>
-          <div ref={desktopSearchRef} className={styles.searchWrap}>
-            {isMobileViewport ? (
-              <button
-                type="button"
-                className={`${styles.searchToggle} ${isSearchOpen ? styles.mobileSearchToggleHidden : ''}`}
-                onClick={handleSearchToggle}
-                aria-label={isSearchOpen ? 'Close search' : 'Open search'}
-                aria-expanded={isSearchOpen}
-              >
-                <Search size={16} />
-              </button>
-            ) : (
-              <AnimatePresence initial={false} mode="wait">
-                {!isSearchOpen ? (
-                <motion.button
-                  key="search-toggle"
-                  type="button"
-                  className={styles.searchToggle}
-                  onClick={handleSearchToggle}
-                  aria-label="Open search"
-                  aria-expanded="false"
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  <Search size={16} />
-                </motion.button>
-                ) : (
+            </Link>
+          </div>
+
+          <div className={styles.right}>
+            <button
+              type="button"
+              className={styles.searchTrigger}
+              onClick={() => setIsSearchOpen(true)}
+              aria-label="Search knowledge base"
+              aria-expanded={isSearchOpen}
+            >
+              <Search size={15} className={styles.searchTriggerIcon} />
+              <span className={styles.searchTriggerLabel}>Search</span>
+              <kbd className={styles.searchKbd}>⌘K</kbd>
+            </button>
+
+            <button
+              type="button"
+              className={styles.themeToggle}
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+
+            <div ref={statusRef} className={styles.status} onClick={handleStatusClick}>
+              <span className={dotClass} />
+              <span className={styles.statusText}>{text}</span>
+
+              <AnimatePresence>
+                {showBlockModal && (
                   <motion.div
-                    key="search-panel"
-                    className={styles.searchPanel}
-                    initial={{ opacity: 0, width: 0 }}
-                    animate={{ opacity: 1, width: 'min(216px, 26vw)' }}
-                    exit={{ opacity: 0, width: 0 }}
-                    transition={{ duration: 0.2, ease: 'easeOut' }}
+                    className={styles.blockModal}
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.15 }}
                   >
-                    <label className={styles.searchField}>
-                      <Search size={15} className={styles.searchIcon} />
-                      <input
-                        ref={desktopSearchInputRef}
-                        autoFocus
-                        type="search"
-                        value={query}
-                        onChange={handleSearchChange}
-                        onFocus={() => {
-                          if (query.trim().length >= 2) {
-                            setShowSearchResults(true);
-                          }
-                        }}
-                        onKeyDown={handleSearchKeyDown}
-                        className={styles.searchInput}
-                        placeholder="Search lessons"
-                        aria-label="Search lessons"
-                      />
-                    </label>
+                    <span className={styles.blockModalLabel}>Current Block</span>
+                    <span className={styles.blockModalValue}>{text}</span>
                   </motion.div>
                 )}
               </AnimatePresence>
-            )}
+            </div>
 
-            <AnimatePresence>
-              {showSearchResults && (
-                <motion.div
-                  className={`${styles.searchResults} ${styles.desktopSearchResults}`}
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  {searchResults.length > 0 ? (
-                    searchResults.map((result) => (
-                      <button
-                        key={result.id}
-                        type="button"
-                        className={styles.searchResult}
-                        onClick={() => handleSearchSelect(result.path)}
-                      >
-                        <span className={styles.searchResultTitle}>
-                          {result.type === 'section' ? `${result.subtitle} - ${result.title}` : result.title}
-                        </span>
-                        <span className={styles.searchResultMeta}>
-                          {result.type === 'section' ? `Section match in ${result.description}` : result.subtitle}
-                        </span>
-                      </button>
-                    ))
-                  ) : (
-                    <div className={styles.searchEmpty}>No lessons found.</div>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-          <button
-            className={styles.themeToggle}
-            onClick={onToggleTheme}
-            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-            title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
-          >
-            {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
-            <span className={styles.themeToggleText}>{theme === 'light' ? 'Dark' : 'Light'}</span>
-          </button>
-          <Link to="/support" className={styles.supportButton}>
-            <MessageSquareMore size={18} />
-            <span className={styles.supportText}>Book a Free Call</span>
-          </Link>
-          <div 
-            ref={statusRef}
-            className={styles.status}
-            onClick={handleStatusClick}
-          >
-            <span className={dotClass} />
-            <span className={styles.statusText}>{text}</span>
-            
-            <AnimatePresence>
-              {showBlockModal && (
-                <motion.div
-                  className={styles.blockModal}
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  <span className={styles.blockModalLabel}>Current Block</span>
-                  <span className={styles.blockModalValue}>{text}</span>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <Link to="/support" className={styles.supportButton}>
+              <span className={styles.supportText}>Book a Call</span>
+            </Link>
           </div>
         </div>
-      </div>
+      </header>
 
-      <AnimatePresence initial={false}>
+      {/* Apple Spotlight-style Command Palette */}
+      <AnimatePresence>
         {isSearchOpen && (
           <motion.div
-            ref={mobileSearchRef}
-            layout
-            className={styles.mobileSearchRow}
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -22 }}
-            transition={{ duration: 0.16, ease: 'easeOut' }}
+            className={styles.spotlightBackdrop}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            onClick={closeSearch}
           >
-            <label className={styles.mobileSearchField}>
-              <Search size={15} className={styles.searchIcon} />
-              <input
-                ref={mobileSearchInputRef}
-                type="search"
-                value={query}
-                onChange={handleSearchChange}
-                onFocus={() => {
-                  if (query.trim().length >= 2) {
-                    setShowSearchResults(true);
-                  }
-                }}
-                onKeyDown={handleSearchKeyDown}
-                className={styles.searchInput}
-                placeholder="Search lessons"
-                aria-label="Search lessons"
-              />
-            </label>
-
-            <AnimatePresence>
-              {showSearchResults && (
-                <motion.div
-                  className={`${styles.searchResults} ${styles.mobileSearchResults}`}
-                  initial={{ opacity: 0, y: -3 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.13, ease: 'easeOut' }}
+            <motion.div
+              className={styles.spotlightDialog}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Search lessons and sections"
+              initial={{ opacity: 0, scale: 0.98, y: -8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.98, y: -8 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className={styles.spotlightInputRow}>
+                <Search size={18} className={styles.spotlightIcon} />
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  onKeyDown={handleSearchKeyDown}
+                  className={styles.spotlightInput}
+                  placeholder="Search lessons, concepts, or topics…"
+                  aria-label="Search lessons, concepts, or topics"
+                />
+                <button
+                  type="button"
+                  className={styles.spotlightEsc}
+                  onClick={closeSearch}
+                  aria-label="Close search"
                 >
-                  {searchResults.length > 0 ? (
-                    searchResults.map((result) => (
-                      <button
-                        key={result.id}
-                        type="button"
-                        className={styles.searchResult}
-                        onClick={() => handleSearchSelect(result.path)}
-                      >
-                        <span className={styles.searchResultTitle}>
-                          {result.type === 'section' ? `${result.subtitle} - ${result.title}` : result.title}
-                        </span>
-                        <span className={styles.searchResultMeta}>
-                          {result.type === 'section' ? `Section match in ${result.description}` : result.subtitle}
-                        </span>
-                      </button>
-                    ))
-                  ) : (
-                    <div className={styles.searchEmpty}>No lessons found.</div>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  ESC
+                </button>
+              </div>
+
+              <div className={styles.spotlightBody}>
+                <div className={styles.spotlightSectionLabel}>
+                  {hasQuery ? 'Results' : 'Popular Lessons'}
+                </div>
+
+                {displayedItems.length > 0 ? (
+                  <div className={styles.spotlightList} role="listbox">
+                    {displayedItems.map((result, index) => {
+                      const isActive = index === activeIndex;
+                      return (
+                        <button
+                          key={result.id}
+                          type="button"
+                          role="option"
+                          aria-selected={isActive}
+                          className={`${styles.spotlightItem} ${isActive ? styles.spotlightItemActive : ''}`}
+                          onMouseEnter={() => setActiveIndex(index)}
+                          onClick={() => handleSearchSelect(result.path)}
+                        >
+                          <div className={styles.spotlightItemMain}>
+                            <span className={styles.spotlightItemTitle}>
+                              {result.type === 'section'
+                                ? `${result.subtitle} — ${result.title}`
+                                : result.title}
+                            </span>
+                            <span className={styles.spotlightItemMeta}>
+                              {result.type === 'section'
+                                ? `Section · ${result.description}`
+                                : result.subtitle}
+                            </span>
+                          </div>
+                          <ArrowRight size={14} className={styles.spotlightItemArrow} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className={styles.spotlightEmpty}>
+                    No lessons or sections matching &ldquo;{trimmedQuery}&rdquo;.
+                  </div>
+                )}
+              </div>
+
+              <div className={styles.spotlightFooter}>
+                <span>
+                  <kbd>↑</kbd> <kbd>↓</kbd> Navigate
+                </span>
+                <span>
+                  <CornerDownLeft size={12} /> Open
+                </span>
+                <span>
+                  <kbd>ESC</kbd> Close
+                </span>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }
 
