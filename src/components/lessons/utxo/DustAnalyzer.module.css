@@ -190,7 +190,7 @@
 }
 
 .statCard.warning .statIcon {
-  background: rgba(255, 193, 7, 0.1);
+  background: var(--warning-bg);
   color: var(--warning);
 }
 
@@ -200,7 +200,7 @@
 }
 
 .statCard.locked .statIcon {
-  background: rgba(156, 163, 175, 0.1);
+  background: var(--bg-secondary);
   color: var(--text-muted);
 }
 

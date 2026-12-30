@@ -9,11 +9,10 @@ import {
   Zap,
   AlertTriangle,
   Check,
-  X,
   Laptop,
   Lock
 } from 'lucide-react';
-import { Card, Button, Badge, Accordion } from '../../common';
+import { Card, Badge, Accordion } from '../../common';
 import styles from './WalletTypesExplorer.module.css';
 
 const walletExamples = {

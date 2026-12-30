@@ -46,7 +46,7 @@
   background:
     var(--bg-tertiary);
   border: 1px solid var(--border-subtle);
-  border-radius: 0;
+  border-radius: var(--radius-lg);
   box-shadow:
     var(--shadow-sm);
   color: var(--text-primary);
@@ -93,7 +93,7 @@
   flex-shrink: 0;
   background: color-mix(in srgb, var(--bitcoin-orange) 12%, var(--bg-tertiary));
   border: 1px solid color-mix(in srgb, var(--bitcoin-orange) 28%, var(--border-subtle));
-  border-radius: 0;
+  border-radius: var(--radius-md);
   color: var(--bitcoin-orange);
 }
 
@@ -156,10 +156,14 @@
 
 @media (max-width: 980px) {
   .childrenGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .branchLine {
+    display: none;
+  }
+
+  .childNode::before {
     display: none;
   }
 

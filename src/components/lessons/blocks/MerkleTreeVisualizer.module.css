@@ -77,27 +77,63 @@
   background: var(--bg-tertiary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.txItemSelected {
+  border-color: var(--success);
+  background: var(--success-bg);
 }
 
 .txInfo {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.txLabelBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
 }
 
 .txLabel {
-  display: block;
+  display: inline-block;
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--bitcoin-orange);
 }
 
-.txData {
-  display: block;
+.provingTag {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: var(--success);
+  color: var(--text-inverse);
+}
+
+.txInput {
+  width: 100%;
+  padding: 4px 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
   font-size: var(--text-xs);
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-family: var(--font-sans);
+}
+
+.txInput:focus {
+  outline: none;
+  border-color: var(--bitcoin-orange);
 }
 
 .txRemove {
@@ -129,6 +165,30 @@
   margin-bottom: var(--spacing-lg);
 }
 
+.treeHeaderRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.treeHeaderRow .listLabel {
+  margin-bottom: 0;
+}
+
+.proofHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--success);
+  background: var(--success-bg);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+}
+
 .treeWrapper {
   position: relative;
   padding: var(--spacing-lg);
@@ -138,10 +198,12 @@
 }
 
 .tree {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-lg);
+  gap: var(--spacing-xl);
   min-width: max-content;
 }
 
@@ -160,16 +222,40 @@
   border: 2px solid var(--border-subtle);
   border-radius: var(--radius-md);
   min-width: 120px;
+  text-align: left;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 
 .node.leaf {
   border-color: var(--bitcoin-orange);
   background: var(--bitcoin-orange-subtle);
+  cursor: pointer;
+}
+
+.node.leaf:hover {
+  border-color: var(--bitcoin-orange-light);
 }
 
 .node.highlighted {
   border-color: var(--success);
+  background: var(--success-bg);
   box-shadow: var(--shadow-sm);
+}
+
+.node.sibling {
+  border-color: var(--info);
+  background: var(--info-bg);
+}
+
+.siblingPill {
+  margin-left: 6px;
+  font-size: 0.625rem;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: var(--radius-full);
+  background: var(--info);
+  color: var(--text-inverse);
+  vertical-align: middle;
 }
 
 .nodeIcon {
@@ -208,7 +294,28 @@
 .connections {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+
+.connectionLine {
+  stroke: var(--border-medium);
+  stroke-width: 2;
+  transition: stroke var(--transition-fast);
+}
+
+.connectionPath {
+  stroke: var(--success);
+  stroke-width: 2.5;
+}
+
+.connectionSibling {
+  stroke: var(--info);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
 }
 
 /* Root Section */
@@ -235,12 +342,14 @@
 }
 
 .rootValue code {
-  font-size: var(--text-lg);
+  display: inline-block;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-primary);
   background: var(--bg-tertiary);
   padding: var(--spacing-sm) var(--spacing-md);
   border-radius: var(--radius-md);
+  word-break: break-all;
 }
 
 .rootNote {

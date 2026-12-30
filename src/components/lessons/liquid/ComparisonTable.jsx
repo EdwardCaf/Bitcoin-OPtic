@@ -14,7 +14,7 @@ import {
   Minus,
   Unlock
 } from 'lucide-react';
-import { Card, Badge, Accordion } from '../../common';
+import { Card } from '../../common';
 import styles from './ComparisonTable.module.css';
 
 const COMPARISON_DATA = [
@@ -65,7 +65,7 @@ const COMPARISON_DATA = [
 const FEATURE_MATRIX = [
   { feature: 'Native BTC', bitcoin: true, lightning: true, liquid: false },
   { feature: 'Issued Assets', bitcoin: false, lightning: false, liquid: true },
-  { feature: 'Confidential TX', bitcoin: false, lightning: 'partial', liquid: true },
+  { feature: 'Confidential TX', bitcoin: false, lightning: false, liquid: true },
   { feature: 'Unilateral Exit', bitcoin: true, lightning: true, liquid: false },
   { feature: 'Smart Contracts', bitcoin: 'limited', lightning: 'limited', liquid: 'limited' },
   { feature: 'Offline Receive', bitcoin: true, lightning: false, liquid: true },
@@ -152,14 +152,14 @@ export function ComparisonTable() {
           <div className={styles.featureTable}>
             <div className={styles.featureHeader}>
               <div className={styles.featureLabel}>Feature</div>
-              <div className={styles.featureNetwork}>
-                <Bitcoin size={16} />
+              <div className={styles.featureNetwork} title="Bitcoin" aria-label="Bitcoin">
+                <Bitcoin size={16} aria-hidden="true" />
               </div>
-              <div className={styles.featureNetwork}>
-                <Zap size={16} />
+              <div className={styles.featureNetwork} title="Lightning" aria-label="Lightning">
+                <Zap size={16} aria-hidden="true" />
               </div>
-              <div className={styles.featureNetwork}>
-                <Droplets size={16} />
+              <div className={styles.featureNetwork} title="Liquid" aria-label="Liquid">
+                <Droplets size={16} aria-hidden="true" />
               </div>
             </div>
             {FEATURE_MATRIX.map((row, i) => (
@@ -180,8 +180,8 @@ export function ComparisonTable() {
 
         {/* Summary Cards */}
         <div className={styles.summaryGrid}>
-          <div className={styles.summaryCard} style={{ borderColor: '#f97316' }}>
-            <Bitcoin size={24} style={{ color: '#f97316' }} />
+          <div className={styles.summaryCard} style={{ borderColor: 'var(--bitcoin-orange)' }}>
+            <Bitcoin size={24} style={{ color: 'var(--bitcoin-orange)' }} />
             <h5>Use Bitcoin When...</h5>
             <ul>
               <li>Storing value long-term</li>
@@ -190,8 +190,8 @@ export function ComparisonTable() {
               <li>You don't trust anyone</li>
             </ul>
           </div>
-          <div className={styles.summaryCard} style={{ borderColor: '#facc15' }}>
-            <Zap size={24} style={{ color: '#facc15' }} />
+          <div className={styles.summaryCard} style={{ borderColor: 'var(--warning)' }}>
+            <Zap size={24} style={{ color: 'var(--warning)' }} />
             <h5>Use Lightning When...</h5>
             <ul>
               <li>Buying coffee or tipping</li>
@@ -200,14 +200,14 @@ export function ComparisonTable() {
               <li>Streaming payments</li>
             </ul>
           </div>
-          <div className={styles.summaryCard} style={{ borderColor: '#14b8a6' }}>
-            <Droplets size={24} style={{ color: '#14b8a6' }} />
+          <div className={styles.summaryCard} style={{ borderColor: 'var(--exchange)' }}>
+            <Droplets size={24} style={{ color: 'var(--exchange)' }} />
             <h5>Use Liquid When...</h5>
             <ul>
               <li>Desire offline receive</li>
               <li>Privacy is important</li>
               <li>Using stablecoins/assets</li>
-              <li>1-min finality needed</li>
+              <li>~2-min finality needed</li>
             </ul>
           </div>
         </div>

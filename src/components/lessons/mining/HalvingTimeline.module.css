@@ -248,7 +248,7 @@
   width: 12px;
   height: 12px;
   background: var(--border-medium);
-  border-radius: 0;
+  border-radius: var(--radius-full);
   margin-bottom: var(--spacing-sm);
 }
 

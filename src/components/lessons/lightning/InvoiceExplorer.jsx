@@ -15,45 +15,48 @@ import {
 import { Card, Button, Badge, Accordion } from '../../common';
 import styles from './InvoiceExplorer.module.css';
 
-// Sample invoices with decoded information
+// Sample BOLT11 invoices with valid lowercase Bech32 strings and 64-char hex hashes
 const SAMPLE_INVOICES = [
   {
+    amountCode: '10u',
     raw: 'lnbc10u1pjq4xyzpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqdpl2pkx2ctnv5sxxmmwwd5kgetjypeh2ursdae8g6twvus8g6rfwvs8qun0dfjkxaq8rkx3yf5tcsyz3d73gafnh3cax9rn449d9p5uxz9ezhhypd0elx87sjle52dl6a3xmsqpfhxkfsnvdmcxferctvqc7q',
     decoded: {
       network: 'mainnet',
       amount: 0.00001,
       amountSats: 1000,
-      timestamp: Date.now() - 300000,
+      offsetMs: 300000,
       expiry: 3600,
-      paymentHash: 'qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqf',
+      paymentHash: '000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f',
       description: 'Coffee at Bitcoin Cafe',
       destination: '03e7156ae33b0a208d0744199163177e909e80176e55d97a2f221ede0f934dd9ad',
     }
   },
   {
-    raw: 'lnbc500n1pjq5abcpp5xyz123abc456def789ghi012jkl345mno678pqr901stu234vwx567yz890abcqdqqcqzpgxqyz5vqsp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfs9qyyssqr4uxhk2lpqfjc6mj9dhrqxf8',
+    amountCode: '500n',
+    raw: 'lnbc500n1pjq5acpp5xyz23ac456def789gh02jk345mn678pqr90stu234vwx567yz890acqdqqcqzpgxqyz5vqsp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfs9qyyssqr4uxhk2lpqfjc6mj9dhrqxf8',
     decoded: {
       network: 'mainnet',
       amount: 0.00000050,
       amountSats: 50,
-      timestamp: Date.now() - 120000,
+      offsetMs: 120000,
       expiry: 600,
-      paymentHash: 'xyz123abc456def789ghi012jkl345mno678pqr901stu234',
+      paymentHash: 'a4c9f1d2e3b4a5968778695a4b3c2d1e0f1a2b3c4d5e6f708192a3b4c5d6e7f8',
       description: 'Tip for great service',
-      destination: '02a1b2c3d4e5f67890abcdef1234567890abcdef1234567890abcdef12345678',
+      destination: '02a1b2c3d4e5f67890abcdef1234567890abcdef1234567890abcdef1234567890',
     }
   },
   {
-    raw: 'lnbc1m1pjq6defpp5mno345pqr678stu901vwx234yza567bcd890efg123hij456klm789noqdq8w3jhxaqxqyjw5qcqp2sp5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqs9qyyssqabc123',
+    amountCode: '1m',
+    raw: 'lnbc1m1pjq6defpp5mn345pqr678stu90vwx234yza567cd890efg23hj456km789nqdq8w3jhxaqxqyjw5qcqp2sp5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqs9qyyssqac23',
     decoded: {
       network: 'mainnet',
       amount: 0.001,
       amountSats: 100000,
-      timestamp: Date.now() - 60000,
+      offsetMs: 60000,
       expiry: 86400,
-      paymentHash: 'mno345pqr678stu901vwx234yza567bcd890efg123hij456',
+      paymentHash: '9f8e7d6c5b4a3928172635445362718091a2b3c4d5e6f708192a3b4c5d6e7f80',
       description: 'Monthly subscription',
-      destination: '03f1e2d3c4b5a697089abcdef0123456789abcdef0123456789abcdef01234567',
+      destination: '03f1e2d3c4b5a697089abcdef0123456789abcdef0123456789abcdef012345678',
     }
   }
 ];
@@ -61,8 +64,10 @@ const SAMPLE_INVOICES = [
 export function InvoiceExplorer() {
   const [currentInvoice, setCurrentInvoice] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [mountedAt] = useState(() => Date.now());
 
   const invoice = SAMPLE_INVOICES[currentInvoice];
+  const createdTimestamp = mountedAt - invoice.decoded.offsetMs;
 
   const generateNewInvoice = () => {
     setCurrentInvoice((prev) => (prev + 1) % SAMPLE_INVOICES.length);
@@ -80,20 +85,28 @@ export function InvoiceExplorer() {
   };
 
   const formatExpiry = (seconds) => {
-    if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes`;
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours`;
-    return `${Math.floor(seconds / 86400)} days`;
+    if (seconds < 60) return '< 1 minute';
+    if (seconds < 3600) {
+      const mins = Math.floor(seconds / 60);
+      return `${mins} ${mins === 1 ? 'minute' : 'minutes'}`;
+    }
+    if (seconds < 86400) {
+      const hrs = Math.floor(seconds / 3600);
+      return `${hrs} ${hrs === 1 ? 'hour' : 'hours'}`;
+    }
+    const days = Math.floor(seconds / 86400);
+    return `${days} ${days === 1 ? 'day' : 'days'}`;
   };
 
   const isExpired = () => {
-    return Date.now() > invoice.decoded.timestamp + (invoice.decoded.expiry * 1000);
+    return Date.now() > createdTimestamp + invoice.decoded.expiry * 1000;
   };
 
   const timeRemaining = () => {
-    const expireTime = invoice.decoded.timestamp + (invoice.decoded.expiry * 1000);
+    const expireTime = createdTimestamp + invoice.decoded.expiry * 1000;
     const remaining = expireTime - Date.now();
     if (remaining <= 0) return 'Expired';
-    return formatExpiry(remaining / 1000) + ' remaining';
+    return `${formatExpiry(remaining / 1000)} remaining`;
   };
 
   return (
@@ -169,7 +182,7 @@ export function InvoiceExplorer() {
               <ul className={styles.componentItems}>
                 <li><strong>Prefix</strong> <code>ln</code> - Identifies this as a Lightning Network invoice</li>
                 <li><strong>Network</strong> <code>bc</code> - Which Bitcoin network (bc, tb, tbs, bcrt)</li>
-                <li><strong>Amount</strong> <code>10u</code> - Payment amount with multiplier (m, u, n, p)</li>
+                <li><strong>Amount</strong> <code>{invoice.amountCode}</code> - Payment amount with multiplier (m, u, n, p)</li>
               </ul>
             </div>
 
@@ -191,7 +204,7 @@ export function InvoiceExplorer() {
             <div className={styles.componentGroup}>
               <h5 className={styles.componentGroupTitle}>Signature</h5>
               <ul className={styles.componentItems}>
-                <li><strong>ECDSA Signature</strong> <code>3045022100...</code> - 65-byte recoverable signature proving the invoice came from the payee</li>
+                <li><strong>Compact ECDSA Signature</strong> <code>104 Bech32 chars</code> - 65-byte compact recoverable signature (64-byte r/s + 1-byte recovery ID) proving the invoice came from the payee</li>
               </ul>
             </div>
           </div>
@@ -234,7 +247,7 @@ export function InvoiceExplorer() {
               <div className={styles.decodedContent}>
                 <span className={styles.decodedLabel}>Created</span>
                 <span className={styles.decodedValue}>
-                  {formatTimestamp(invoice.decoded.timestamp)}
+                  {formatTimestamp(createdTimestamp)}
                 </span>
               </div>
             </div>

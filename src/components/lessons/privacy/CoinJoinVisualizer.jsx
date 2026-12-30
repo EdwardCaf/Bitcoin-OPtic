@@ -1,7 +1,7 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Shuffle, 
+import {
+  Shuffle,
   Eye,
   EyeOff,
   Users,
@@ -16,16 +16,16 @@ import styles from './CoinJoinVisualizer.module.css';
 // Standard CoinJoin denominations (in BTC)
 const DENOMINATIONS = [0.1, 0.05, 0.01];
 
-// Participants with different input amounts
+// Participants with semantic theme colors
 const participants = [
-  { id: 'alice', name: 'Alice', color: '#f97316', inputAmount: 0.23 },
-  { id: 'bob', name: 'Bob', color: '#3b82f6', inputAmount: 0.17 },
-  { id: 'carol', name: 'Carol', color: '#22c55e', inputAmount: 0.31 },
-  { id: 'dave', name: 'Dave', color: '#a855f7', inputAmount: 0.19 },
+  { id: 'alice', name: 'Alice', color: 'var(--bitcoin-orange)', bg: 'var(--bitcoin-orange-subtle)', inputAmount: 0.23 },
+  { id: 'bob', name: 'Bob', color: 'var(--info)', bg: 'var(--info-bg)', inputAmount: 0.17 },
+  { id: 'carol', name: 'Carol', color: 'var(--success)', bg: 'var(--success-bg)', inputAmount: 0.31 },
+  { id: 'dave', name: 'Dave', color: 'var(--purple)', bg: 'var(--purple-bg)', inputAmount: 0.19 },
 ];
 
 const generateAddress = () => {
-  const chars = 'abcdef0123456789';
+  const chars = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
   let addr = 'bc1q';
   for (let i = 0; i < 8; i++) {
     addr += chars[Math.floor(Math.random() * chars.length)];
@@ -56,6 +56,13 @@ function breakIntodenominations(amount) {
 export function CoinJoinVisualizer() {
   const [step, setStep] = useState(0); // 0: initial, 1: mixing, 2: complete
   const [showOwnership, setShowOwnership] = useState(false);
+  const mixTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (mixTimerRef.current) clearTimeout(mixTimerRef.current);
+    };
+  }, []);
   
   // Generate input addresses
   const inputs = useMemo(() => 
@@ -89,7 +96,8 @@ export function CoinJoinVisualizer() {
           ...out,
           owner: p.id,
           ownerName: p.name,
-          ownerColor: p.color
+          ownerColor: p.color,
+          ownerBg: p.bg
         });
       });
     });
@@ -107,17 +115,23 @@ export function CoinJoinVisualizer() {
     return counts;
   }, [allOutputs]);
   
-  // Calculate total input/output
+  // Calculate total input
   const totalInput = participants.reduce((sum, p) => sum + p.inputAmount, 0);
-  const totalOutput = allOutputs.reduce((sum, o) => sum + o.amount, 0);
-  
-  const runCoinJoin = async () => {
+
+  const runCoinJoin = () => {
+    if (mixTimerRef.current) clearTimeout(mixTimerRef.current);
     setStep(1);
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    setStep(2);
+    mixTimerRef.current = setTimeout(() => {
+      setStep(2);
+      mixTimerRef.current = null;
+    }, 1800);
   };
-  
+
   const reset = () => {
+    if (mixTimerRef.current) {
+      clearTimeout(mixTimerRef.current);
+      mixTimerRef.current = null;
+    }
     setStep(0);
     setShowOwnership(false);
   };
@@ -205,9 +219,9 @@ export function CoinJoinVisualizer() {
               <motion.div
                 key={p.id}
                 className={styles.utxoBox}
-                style={{ 
+                style={{
                   borderColor: showOwnership || step < 2 ? p.color : 'var(--border-medium)',
-                  backgroundColor: showOwnership || step < 2 ? `${p.color}15` : 'var(--bg-secondary)'
+                  backgroundColor: showOwnership || step < 2 ? p.bg : 'var(--bg-secondary)'
                 }}
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -270,9 +284,9 @@ export function CoinJoinVisualizer() {
                     <motion.div
                       key={`${out.owner}-${i}`}
                       className={`${styles.utxoBox} ${styles.outputBox} ${!out.isStandard ? styles.nonStandard : ''}`}
-                      style={{ 
+                      style={{
                         borderColor: showOwnership ? out.ownerColor : 'var(--border-medium)',
-                        backgroundColor: showOwnership ? `${out.ownerColor}15` : 'var(--bg-secondary)'
+                        backgroundColor: showOwnership ? out.ownerBg : 'var(--bg-secondary)'
                       }}
                       initial={{ opacity: 0, x: 20, scale: 0.8 }}
                       animate={{ opacity: 1, x: 0, scale: 1 }}

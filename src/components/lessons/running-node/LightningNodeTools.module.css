@@ -23,7 +23,7 @@
 .headerIcon {
   width: 48px;
   height: 48px;
-  border-radius: 0;
+  border-radius: var(--radius-lg);
 }
 
 .header h3 {
@@ -51,7 +51,7 @@
   gap: var(--spacing-md);
   padding: clamp(1rem, 2.5vw, 1.5rem);
   border: 1px solid color-mix(in srgb, var(--border-subtle) 76%, transparent);
-  border-radius: 0;
+  border-radius: var(--radius-lg);
   background:
     var(--bg-elevated);
   box-shadow: var(--shadow-sm);
@@ -68,7 +68,7 @@
 .columnIcon {
   width: 36px;
   height: 36px;
-  border-radius: 0;
+  border-radius: var(--radius-md);
 }
 
 .columnHeader h4 {

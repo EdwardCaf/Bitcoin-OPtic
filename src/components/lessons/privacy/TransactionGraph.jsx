@@ -1,22 +1,21 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  GitBranch, 
+import {
+  GitBranch,
   AlertTriangle,
-  Search,
-  RotateCcw
+  Search
 } from 'lucide-react';
-import { Card, Button, Badge, Accordion } from '../../common';
+import { Card, Badge, Accordion } from '../../common';
 import styles from './TransactionGraph.module.css';
 
-// Generate fictional but realistic-looking transaction data
+// Generate fictional but valid-looking lowercase Bech32 addresses and chronological tx history
 const generateTransactionHistory = () => {
+  const bech32Chars = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
   const addresses = [];
   for (let i = 0; i < 8; i++) {
-    const chars = 'abcdef0123456789';
     let addr = 'bc1q';
     for (let j = 0; j < 12; j++) {
-      addr += chars[Math.floor(Math.random() * chars.length)];
+      addr += bech32Chars[Math.floor(Math.random() * bech32Chars.length)];
     }
     addresses.push(addr + '...');
   }
@@ -29,12 +28,21 @@ const generateTransactionHistory = () => {
         inputs: [{ address: addresses[3], amount: 1.5, label: 'Exchange' }],
         outputs: [
           { address: addresses[0], amount: 1.0, isYours: true },
-          { address: addresses[4], amount: 0.499, label: 'Change' }
+          { address: addresses[4], amount: 0.499, label: 'Exchange change' }
         ],
         description: 'Withdrawal from exchange'
       },
       {
         id: 'tx2',
+        inputs: [{ address: addresses[6], amount: 0.5, label: 'Friend' }],
+        outputs: [
+          { address: addresses[1], amount: 0.3, isYours: true },
+          { address: addresses[7], amount: 0.199, label: 'Friend change' }
+        ],
+        description: 'Payment received from friend'
+      },
+      {
+        id: 'tx3',
         inputs: [
           { address: addresses[0], amount: 1.0, isYours: true },
           { address: addresses[1], amount: 0.3, isYours: true }
@@ -43,38 +51,32 @@ const generateTransactionHistory = () => {
           { address: addresses[5], amount: 1.1, label: 'Merchant' },
           { address: addresses[2], amount: 0.198, isYours: true, label: 'Change' }
         ],
-        description: 'Purchase (multiple inputs)'
-      },
-      {
-        id: 'tx3',
-        inputs: [{ address: addresses[6], amount: 0.5, label: 'Friend' }],
-        outputs: [
-          { address: addresses[1], amount: 0.3, isYours: true },
-          { address: addresses[7], amount: 0.199 }
-        ],
-        description: 'Received from friend'
+        description: 'Purchase combining both inputs'
       }
     ],
     heuristics: [
       {
         type: 'common-input',
         title: 'Common Input Ownership',
-        description: 'Inputs in the same transaction likely belong to the same wallet',
-        affected: ['tx2'],
+        description: 'Inputs spent together in the same transaction likely belong to the same wallet',
+        affected: ['tx3'],
+        note: 'TX3 spends your exchange UTXO (1.0 BTC) and your friend’s payment (0.3 BTC) together—linking both addresses to one owner.',
         risk: 'high'
       },
       {
         type: 'change-detection',
         title: 'Change Output Detection',
-        description: 'The smaller output going to a new address is likely change',
-        affected: ['tx1', 'tx2'],
+        description: 'A smaller leftover output going to a fresh address is often change back to the sender',
+        affected: ['tx3'],
+        note: 'In TX3, the leftover 0.198 BTC output is flagged as your change—allowing analysts to follow your remaining balance forward.',
         risk: 'medium'
       },
       {
         type: 'round-amount',
         title: 'Round Number Analysis',
-        description: 'Payments often use round numbers; the odd amount is change',
-        affected: ['tx2'],
+        description: 'Payments often use round numbers; the odd leftover amount reveals the change output',
+        affected: ['tx1', 'tx3'],
+        note: 'Round amounts (1.0 BTC in TX1, 1.1 BTC in TX3) stand out as the intended payments, exposing the odd values as change.',
         risk: 'medium'
       }
     ]
@@ -85,9 +87,10 @@ export function TransactionGraph() {
   const [data] = useState(() => generateTransactionHistory());
   const [selectedHeuristic, setSelectedHeuristic] = useState(null);
 
-  const affectedTxs = selectedHeuristic 
-    ? data.heuristics.find(h => h.type === selectedHeuristic)?.affected || []
-    : [];
+  const activeHeuristic = selectedHeuristic
+    ? data.heuristics.find(h => h.type === selectedHeuristic)
+    : null;
+  const affectedTxs = activeHeuristic?.affected || [];
 
   return (
     <div className={styles.container}>
@@ -173,14 +176,14 @@ export function TransactionGraph() {
                 </div>
               </div>
               
-              {affectedTxs.includes(tx.id) && (
-                <motion.div 
+              {affectedTxs.includes(tx.id) && activeHeuristic && (
+                <motion.div
                   className={styles.analysisNote}
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                 >
                   <AlertTriangle size={16} />
-                  <span>This transaction reveals information through heuristic analysis</span>
+                  <span>{activeHeuristic.note}</span>
                 </motion.div>
               )}
             </motion.div>

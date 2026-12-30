@@ -15,7 +15,6 @@ const backends = [
     id: "public",
     name: "Public Server",
     icon: Globe,
-    color: "#ef4444",
     effort: "Low",
     privacy: "Weak",
     verification: "Trusts server",
@@ -32,14 +31,13 @@ const backends = [
     id: "electrum",
     name: "Own Electrum Server",
     icon: Server,
-    color: "#22c55e",
     effort: "Higher",
     privacy: "Strong",
     verification: "Core/Knots validates; Electrum indexes",
     verificationTone: "good",
     addressLeak: "Queries your server",
     addressTone: "good",
-    canLie: "Requires Full Node",
+    canLie: "Home downtime or sync lag",
     failureTone: "neutral",
     tools: "Electrs, Fulcrum, ElectrumX",
     toolsTone: "good",
@@ -73,6 +71,8 @@ export function WalletBackendComparison() {
           return (
             <button
               key={backend.id}
+              type="button"
+              aria-pressed={isSelected}
               className={`${styles.backendButton} ${isSelected ? styles.selected : ""}`}
               onClick={() => setSelectedBackend(backend)}
             >

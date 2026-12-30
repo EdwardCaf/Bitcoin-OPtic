@@ -5,11 +5,9 @@ import {
   Monitor,
   Building,
   FileText,
-  MapPin,
   Home,
   Building2,
   Users,
-  Shield,
   AlertTriangle,
   ExternalLink,
   CheckCircle,
@@ -24,16 +22,18 @@ const keyHolderTypes = [
     title: 'Hardware Wallet',
     icon: HardDrive,
     color: 'var(--success)',
-    description: 'Dedicated signing devices like Ledger, Trezor, or Jade',
+    bg: 'var(--success-bg)',
+    description: 'Dedicated signing devices like BitBox02, Trezor, or Jade',
     pros: ['Air-gapped security', 'Secure elements protect keys', 'Purpose-built for Bitcoin'],
     cons: ['Cost ($50-$250 each)', 'Learning curve', 'Device can fail/break'],
-    examples: ['Ledger Nano', 'Trezor Safe 7', 'BitBox02']
+    examples: ['BitBox02', 'Trezor Safe 7', 'Blockstream Jade']
   },
   {
     id: 'software',
     title: 'Software Signer',
     icon: Monitor,
     color: 'var(--info)',
+    bg: 'var(--info-bg)',
     description: 'Desktop or mobile apps that can sign transactions',
     pros: ['Free', 'Accessible', 'Can run on existing devices'],
     cons: ['Computer vulnerabilities', 'Malware risk', 'Less secure than hardware'],
@@ -44,6 +44,7 @@ const keyHolderTypes = [
     title: 'Collaborative Custody',
     icon: Building,
     color: 'var(--warning)',
+    bg: 'var(--warning-bg)',
     description: 'Professional services that hold one key as a recovery backup',
     pros: ['Professional security', 'Recovery assistance', 'Often includes inheritance'],
     cons: ['Trust required', 'Monthly fees', 'Privacy leaked to third party'],
@@ -54,6 +55,7 @@ const keyHolderTypes = [
     title: 'Paper/Metal Backup',
     icon: FileText,
     color: 'var(--text-muted)',
+    bg: 'var(--bg-tertiary)',
     description: 'Seed phrase stored on paper or stamped in metal',
     pros: ['No electronics to fail', 'Long-term durability (metal)', 'Air-gapped by nature'],
     cons: ['Physical security needed', 'Can be lost/destroyed', 'Must protect from discovery'],
@@ -173,7 +175,7 @@ export function KeyManagement() {
           animate={{ opacity: 1, y: 0 }}
         >
           <div className={styles.holderHeader}>
-            <div className={styles.holderIcon} style={{ background: `${holder.color}20`, color: holder.color }}>
+            <div className={styles.holderIcon} style={{ background: holder.bg, color: holder.color }}>
               <HolderIcon size={24} />
             </div>
             <div>

@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  Server, 
-  Smartphone, 
+import {
+  Server,
+  Smartphone,
   HardDrive,
   Shield,
-  Zap,
   CheckCircle2,
   XCircle
 } from 'lucide-react';
@@ -17,7 +16,8 @@ const nodeTypes = [
     id: 'full',
     name: 'Full Node',
     icon: Server,
-    color: '#22c55e',
+    color: 'var(--success)',
+    bg: 'var(--success-bg)',
     description: 'The backbone of the Bitcoin network. Fully validates all rules.',
     features: [
       { text: 'Stores complete blockchain (~800GB+)', included: true },
@@ -35,7 +35,8 @@ const nodeTypes = [
     id: 'neutrino',
     name: 'Light Client (Neutrino)',
     icon: Smartphone,
-    color: '#3b82f6',
+    color: 'var(--info)',
+    bg: 'var(--info-bg)',
     description: 'BIP 157/158 compact block filters. Privacy-preserving light client.',
     features: [
       { text: 'Stores block headers + compact filters', included: true },
@@ -46,14 +47,15 @@ const nodeTypes = [
       { text: 'Cannot enforce consensus rules', included: false },
       { text: 'Trusts full nodes for filter accuracy', included: false },
     ],
-    examples: ['Lightning wallets (Breez, Phoenix)', 'Wasabi Wallet', 'btcd/lnd'],
+    examples: ['Zeus (embedded LND)', 'Breez', 'Wasabi Wallet', 'btcd/lnd'],
     requirements: 'Minimal - works on smartphones and desktops'
   },
   {
     id: 'pruned',
     name: 'Pruned Node',
     icon: HardDrive,
-    color: '#8b5cf6',
+    color: 'var(--purple)',
+    bg: 'var(--purple-bg)',
     description: 'A full node that discards old block data to save space.',
     features: [
       { text: 'Validates all transactions independently', included: true },
@@ -120,9 +122,9 @@ export function NodeTypesExplorer() {
           transition={{ duration: 0.2 }}
         >
           <div className={styles.detailsHeader}>
-            <div 
+            <div
               className={styles.detailsIcon}
-              style={{ background: `${selectedType.color}20`, color: selectedType.color }}
+              style={{ background: selectedType.bg, color: selectedType.color }}
             >
               <SelectedIcon size={32} />
             </div>

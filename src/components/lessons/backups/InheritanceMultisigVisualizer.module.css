@@ -99,10 +99,10 @@
   align-items: center;
   gap: var(--spacing-xs);
   width: fit-content;
-  padding: 6px 9px;
+  padding: 6px 10px;
   background: color-mix(in srgb, var(--bitcoin-orange) 10%, var(--bg-tertiary));
   border: 1px solid color-mix(in srgb, var(--bitcoin-orange) 22%, var(--border-subtle));
-  border-radius: 0;
+  border-radius: var(--radius-full);
   color: var(--text-primary);
   font-size: var(--text-xs);
   font-weight: 650;

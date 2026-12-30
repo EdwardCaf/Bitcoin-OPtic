@@ -113,7 +113,7 @@ function IntroSection() {
           ago, all the fingerprints after it would change, immediately exposing the fraud.
         </p>
         <p>
-          Over 800,000 pages later, this ledger records every bitcoin transaction ever 
+          Over 900,000 pages later, this ledger records every bitcoin transaction ever 
           made, verified by thousands of computers worldwide.
         </p>
       </Accordion>

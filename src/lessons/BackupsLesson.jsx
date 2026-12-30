@@ -149,10 +149,10 @@ function SeedBackupsSection() {
         metal backup is the durable version you should plan around.
       </p>
       <p className={styles.sectionText}>
-        Seed phrases are an important component of backups becasue they have
+        Seed phrases are an important component of backups because they have
         been standardized through BIP-39. This means you can take your seed
-        phrase form one device and be certain you can recover with another
-        device. Be weary of backups/recovery without seed phrases.
+        phrase from one device and be certain you can recover with another
+        device. Be wary of backups/recovery without seed phrases.
       </p>
 
       <div className={backupStyles.criticalWarning}>
@@ -300,7 +300,7 @@ function DerivedSeedsSection() {
     >
       <h2 className={styles.sectionTitle}>Derived Seeds</h2>
       <p className={styles.sectionText}>
-        BIP-85 lets a you use one master seed to create many BIP-39 seed
+        BIP-85 lets you use one master seed to create many BIP-39 seed
         phrases. Each derived seed becomes its own wallet, while your master
         seed remains the single root backup. A compromised child seed does not
         impact root seed and there is no indication the seed was a BIP-85 child

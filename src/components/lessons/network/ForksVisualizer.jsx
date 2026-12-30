@@ -268,12 +268,18 @@ export function ForksVisualizer() {
                 </span>
               </h4>
               <div className={styles.networkArea}>
-                <svg className={styles.connectionsSvg}>
+                <svg
+                  className={styles.connectionsSvg}
+                  viewBox="0 0 400 180"
+                  preserveAspectRatio="xMidYMid meet"
+                  role="img"
+                  aria-label="Network nodes fork visualization"
+                >
                   {connections.map(([from, to], i) => {
                     const fromNode = nodes.find(n => n.id === from);
                     const toNode = nodes.find(n => n.id === to);
                     const sameGroup = fromNode.upgraded === toNode.upgraded;
-                    
+
                     return (
                       <line
                         key={i}
@@ -287,25 +293,22 @@ export function ForksVisualizer() {
                       />
                     );
                   })}
+
+                  {nodes.map(node => (
+                    <g key={node.id} transform={`translate(${node.x}, ${node.y})`}>
+                      <circle
+                        r="18"
+                        className={node.upgraded ? styles.upgradedCircle : styles.oldCircle}
+                      />
+                      <g
+                        transform="translate(-8, -8)"
+                        className={node.upgraded ? styles.upgradedIcon : styles.oldIcon}
+                      >
+                        <Server size={16} />
+                      </g>
+                    </g>
+                  ))}
                 </svg>
-                
-                {nodes.map(node => (
-                  <motion.div
-                    key={node.id}
-                    className={`${styles.node} ${
-                      node.upgraded ? styles.upgradedNode : styles.oldNode
-                    }`}
-                    style={{
-                      left: node.x - 20,
-                      top: node.y - 20
-                    }}
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: node.id * 0.05 }}
-                  >
-                    <Server size={16} />
-                  </motion.div>
-                ))}
               </div>
               
               <div className={styles.nodeLegend}>

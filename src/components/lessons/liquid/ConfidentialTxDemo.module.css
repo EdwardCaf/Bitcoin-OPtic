@@ -100,8 +100,9 @@
   width: 80px;
   height: 40px;
   background: var(--bg-tertiary);
-  border-radius: 0;
-  padding: 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  padding: 3px;
   cursor: pointer;
   position: relative;
 }
@@ -110,7 +111,7 @@
   width: 32px;
   height: 32px;
   background: var(--accent-fill);
-  border-radius: 0;
+  border-radius: var(--radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -334,7 +335,7 @@
 .visIcon {
   width: 28px;
   height: 28px;
-  border-radius: 0;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;

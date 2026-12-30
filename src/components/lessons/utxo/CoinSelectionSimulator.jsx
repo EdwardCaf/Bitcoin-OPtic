@@ -1,9 +1,8 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Coins, 
+import {
+  Coins,
   ArrowRight,
-  Eye,
   EyeOff,
   Zap,
   Target,
@@ -12,7 +11,7 @@ import {
   Shuffle,
   Layers
 } from 'lucide-react';
-import { Card, Accordion, Badge } from '../../common';
+import { Card } from '../../common';
 import { 
   generateManagementUTXOs, 
   COIN_SELECTION_STRATEGIES,

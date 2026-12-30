@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { 
-  Key, 
-  Shield, 
+import {
+  Key,
   CheckCircle,
   XCircle,
   ArrowRight,
@@ -13,7 +12,7 @@ import {
   Play,
   RotateCcw
 } from 'lucide-react';
-import { Card, Accordion } from '../../common';
+import { Card } from '../../common';
 import styles from './HowItWorks.module.css';
 
 const addressFormats = [
@@ -28,7 +27,14 @@ const addressFormats = [
     id: 'p2wsh',
     name: 'P2WSH (Native SegWit)',
     prefix: 'bc1q...',
-    description: 'Modern format with lower transaction fees. Recommended for new setups.',
+    description: 'Modern SegWit multisig with lower transaction fees. Widely supported by coordinators.',
+    fees: 'Lower'
+  },
+  {
+    id: 'p2tr',
+    name: 'P2TR (Taproot / MuSig2)',
+    prefix: 'bc1p...',
+    description: 'Newest format using Schnorr signatures & Miniscript. Cooperative spends look like single-sig for maximum privacy and lowest fees.',
     fees: 'Lower'
   },
   {
@@ -122,99 +128,96 @@ function SigningFlowDiagram({ m, n }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
   const intervalRef = useRef(null);
-  
+
+  // Dynamically build steps matching the chosen threshold M
   const steps = [
-    { 
-      title: 'Transaction Created', 
-      description: 'Coordinator software creates unsigned transaction',
+    {
+      title: 'Transaction Created',
+      description: 'Coordinator software creates an unsigned PSBT',
       signatures: 0
     },
-    { 
-      title: 'First Signature', 
-      description: 'Key holder #1 reviews and signs',
-      signatures: 1
-    },
-    { 
-      title: 'Second Signature', 
-      description: 'Key holder #2 reviews and signs',
-      signatures: 2
-    },
-    { 
-      title: 'Threshold Met', 
-      description: `${m} signatures collected - transaction valid`,
-      signatures: m
-    },
-    { 
-      title: 'Broadcast', 
-      description: 'Transaction sent to Bitcoin network',
+    ...Array.from({ length: m }, (_, i) => ({
+      title: i === m - 1 ? `Signature #${i + 1} (Threshold Met)` : `Signature #${i + 1}`,
+      description:
+        i === m - 1
+          ? `Key holder #${i + 1} signs — ${m} of ${m} required signatures collected`
+          : `Key holder #${i + 1} reviews and signs`,
+      signatures: i + 1
+    })),
+    {
+      title: 'Broadcast',
+      description: 'Fully signed transaction is broadcast to the Bitcoin network',
       signatures: m,
       broadcast: true
     }
   ];
-  
-  const step = steps[currentStep];
-  const isComplete = currentStep === steps.length - 1;
-  
+
+  const safeStepIndex = Math.min(currentStep, steps.length - 1);
+  const step = steps[safeStepIndex];
+  const isComplete = safeStepIndex === steps.length - 1;
+  const pct = Math.min(100, Math.round((step.signatures / m) * 100));
+
   useEffect(() => {
     if (isPlaying && !isComplete) {
       intervalRef.current = setInterval(() => {
-        setCurrentStep(prev => {
+        setCurrentStep((prev) => {
           if (prev >= steps.length - 1) {
             setIsPlaying(false);
             return prev;
           }
           return prev + 1;
         });
-      }, 1500);
+      }, 1400);
     }
-    
+
     return () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
       }
     };
   }, [isPlaying, isComplete, steps.length]);
-  
+
   const handleStart = () => {
+    setCurrentStep(0);
     setHasStarted(true);
     setIsPlaying(true);
   };
-  
+
   const handleReset = () => {
     setCurrentStep(0);
     setIsPlaying(false);
     setHasStarted(false);
   };
-  
+
   return (
     <div className={styles.flowContainer}>
       <div className={styles.flowSteps}>
         {steps.map((s, index) => (
           <div
             key={index}
-            className={`${styles.flowStep} ${currentStep === index ? styles.active : ''} ${index < currentStep ? styles.complete : ''}`}
+            className={`${styles.flowStep} ${safeStepIndex === index ? styles.active : ''} ${index < safeStepIndex ? styles.complete : ''}`}
           >
             <div className={styles.flowStepIndicator}>
-              {index < currentStep ? <CheckCircle size={16} /> : index + 1}
+              {index < safeStepIndex ? <CheckCircle size={16} /> : index + 1}
             </div>
             <span className={styles.flowStepTitle}>{s.title}</span>
           </div>
         ))}
       </div>
-      
+
       <Card variant="elevated" padding="large" className={styles.flowVisualization}>
         <div className={styles.flowHeader}>
           <h4>{step.title}</h4>
           <p>{step.description}</p>
         </div>
-        
+
         <div className={styles.signaturesVisual}>
           {Array.from({ length: n }, (_, i) => (
-            <motion.div 
-              key={i} 
+            <motion.div
+              key={i}
               className={`${styles.signatureSlot} ${i < step.signatures ? styles.signed : ''}`}
               initial={false}
-              animate={i < step.signatures ? { scale: [1, 1.1, 1] } : {}}
+              animate={i < step.signatures ? { scale: [1, 1.08, 1] } : {}}
               transition={{ duration: 0.3 }}
             >
               <Key size={18} />
@@ -222,20 +225,20 @@ function SigningFlowDiagram({ m, n }) {
             </motion.div>
           ))}
         </div>
-        
+
         <div className={styles.flowProgress}>
           <div className={styles.progressBar}>
-            <motion.div 
+            <motion.div
               className={styles.progressFill}
               initial={{ width: 0 }}
-              animate={{ width: `${(step.signatures / m) * 100}%` }}
-              style={{ 
-                background: step.signatures >= m ? 'var(--success)' : 'var(--bitcoin-orange)' 
+              animate={{ width: `${pct}%` }}
+              style={{
+                background: step.signatures >= m ? 'var(--success)' : 'var(--bitcoin-orange)'
               }}
             />
           </div>
           <span className={styles.progressText}>
-            {step.signatures}/{m} signatures ({Math.round((step.signatures / m) * 100)}%)
+            {step.signatures}/{m} signatures ({pct}%)
           </span>
         </div>
         
@@ -281,12 +284,10 @@ export function HowItWorks() {
   
   const handleNChange = (newN) => {
     if (newN >= 2 && newN <= 7) {
+      const nextM = Math.min(m, newN);
       setN(newN);
-      if (m > newN) {
-        setM(newN);
-      }
-      // Reset active keys
-      setActiveKeys(Array(newN).fill(false).map((_, i) => i < m));
+      setM(nextM);
+      setActiveKeys(Array(newN).fill(false).map((_, i) => i < nextM));
     }
   };
   
@@ -347,7 +348,7 @@ export function HowItWorks() {
           The transaction becomes valid once the threshold is met.
         </p>
         
-        <SigningFlowDiagram m={m} n={n} />
+        <SigningFlowDiagram key={`${m}-${n}`} m={m} n={n} />
       </Card>
       
       {/* Address Formats */}

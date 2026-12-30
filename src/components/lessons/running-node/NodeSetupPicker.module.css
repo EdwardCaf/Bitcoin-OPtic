@@ -16,7 +16,7 @@
   justify-content: center;
   width: 48px;
   height: 48px;
-  border-radius: 0;
+  border-radius: var(--radius-lg);
   color: var(--bitcoin-orange);
   background: color-mix(in srgb, var(--bitcoin-orange) 14%, var(--bg-tertiary));
   border: 1px solid color-mix(in srgb, var(--bitcoin-orange) 35%, var(--border-subtle));
@@ -52,7 +52,7 @@
   min-height: 112px;
   padding: var(--spacing-lg);
   border: 1px solid var(--border-subtle);
-  border-radius: 0;
+  border-radius: var(--radius-lg);
   background:
     var(--bg-elevated);
   color: var(--text-secondary);
@@ -76,7 +76,7 @@
 
 .details {
   border: 1px solid color-mix(in srgb, var(--border-subtle) 80%, transparent);
-  border-radius: 0;
+  border-radius: var(--radius-lg);
   padding: var(--spacing-lg);
   background: var(--bg-tertiary);
 }
@@ -111,7 +111,7 @@
   gap: var(--spacing-xs);
   padding: var(--spacing-md);
   min-height: 118px;
-  border-radius: 0;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--bg-elevated) 76%, transparent);
   border: 1px solid color-mix(in srgb, var(--border-subtle) 72%, transparent);
   color: var(--text-muted);
@@ -136,7 +136,7 @@
   gap: var(--spacing-xs);
   margin-top: var(--spacing-md);
   padding: var(--spacing-md);
-  border-radius: 0;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--bitcoin-orange) 8%, var(--bg-elevated));
   border: 1px solid color-mix(in srgb, var(--bitcoin-orange) 24%, var(--border-subtle));
 }

@@ -219,16 +219,24 @@
   transition: all var(--transition-base);
 }
 
-.upgradedNode {
-  background: var(--success-bg);
-  border-color: var(--success);
+.upgradedCircle {
+  fill: var(--success-bg);
+  stroke: var(--success);
+  stroke-width: 2.5;
+}
+
+.oldCircle {
+  fill: var(--bg-secondary);
+  stroke: var(--border-medium);
+  stroke-width: 2.5;
+}
+
+.upgradedIcon {
   color: var(--success);
 }
 
-.oldNode {
-  background: var(--bg-secondary);
-  border-color: var(--border-medium);
-  color: var(--text-muted);
+.oldIcon {
+  color: var(--text-secondary);
 }
 
 .nodeLegend {
@@ -260,7 +268,7 @@
   position: absolute;
   inset: auto -20% -45% 30%;
   height: 120px;
-  border-radius: 0;
+  border-radius: var(--radius-full);
   background: currentColor;
   opacity: 0.08;
   pointer-events: none;
@@ -301,7 +309,7 @@
 .hashMeter span {
   display: block;
   height: 100%;
-  border-radius: 0;
+  border-radius: var(--radius-full);
   background: currentColor;
 }
 
@@ -654,14 +662,19 @@
     grid-template-columns: 1fr;
   }
   
-  .comparisonHeader,
+  .comparisonHeader {
+    display: none;
+  }
+
   .comparisonRow {
     grid-template-columns: 1fr;
+    gap: var(--spacing-xs);
   }
-  
-  .comparisonHeader > div:first-child,
+
   .rowLabel {
-    display: none;
+    font-weight: 700;
+    color: var(--text-primary);
+    padding-bottom: 2px;
   }
   
   .softForkCell,

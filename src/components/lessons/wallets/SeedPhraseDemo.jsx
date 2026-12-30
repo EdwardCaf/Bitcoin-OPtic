@@ -9,27 +9,37 @@ import {
   AlertTriangle,
   Copy,
   Check,
+  X,
   ChevronDown,
   ChevronUp
 } from 'lucide-react';
 import { Card, Button, Badge } from '../../common';
 import styles from './SeedPhraseDemo.module.css';
 
-// BIP39 word list (first 100 words for demo)
+// Varied subset of real BIP39 words across A–Z for realistic demos
 const wordList = [
-  'abandon', 'ability', 'able', 'about', 'above', 'absent', 'absorb', 'abstract',
-  'absurd', 'abuse', 'access', 'accident', 'account', 'accuse', 'achieve', 'acid',
-  'acoustic', 'acquire', 'across', 'act', 'action', 'actor', 'actress', 'actual',
-  'adapt', 'add', 'addict', 'address', 'adjust', 'admit', 'adult', 'advance',
-  'advice', 'aerobic', 'affair', 'afford', 'afraid', 'again', 'age', 'agent',
-  'agree', 'ahead', 'aim', 'air', 'airport', 'aisle', 'alarm', 'album',
-  'alcohol', 'alert', 'alien', 'all', 'alley', 'allow', 'almost', 'alone',
-  'alpha', 'already', 'also', 'alter', 'always', 'amateur', 'amazing', 'among',
-  'amount', 'amused', 'analyst', 'anchor', 'ancient', 'anger', 'angle', 'angry',
-  'animal', 'ankle', 'announce', 'annual', 'another', 'answer', 'antenna', 'antique',
-  'anxiety', 'any', 'apart', 'apology', 'appear', 'apple', 'approve', 'april',
-  'arch', 'arctic', 'area', 'arena', 'argue', 'arm', 'armed', 'armor',
-  'army', 'around', 'arrange', 'arrest'
+  'abandon', 'ability', 'acoustic', 'anchor', 'apple', 'arctic',
+  'balance', 'bamboo', 'beacon', 'bicycle', 'bridge', 'bronze',
+  'cactus', 'camera', 'canyon', 'castle', 'cedar', 'cipher',
+  'dagger', 'decade', 'desert', 'diamond', 'dolphin', 'dragon',
+  'eagle', 'eclipse', 'emerald', 'energy', 'engine', 'enigma',
+  'fabric', 'falcon', 'feather', 'filter', 'forest', 'fossil',
+  'galaxy', 'garden', 'glacier', 'golden', 'granite', 'gravity',
+  'harbor', 'harvest', 'helmet', 'horizon', 'humble', 'hybrid',
+  'iceberg', 'ignite', 'island', 'ivory', 'jacket', 'jaguar',
+  'jungle', 'justice', 'kayak', 'kernel', 'kettle', 'kingdom',
+  'ladder', 'lantern', 'legend', 'lemon', 'liberty', 'lizard',
+  'magnet', 'mango', 'marble', 'meadow', 'meteor', 'mirror',
+  'nebula', 'nectar', 'needle', 'nickel', 'nomad', 'noodle',
+  'oak', 'oasis', 'ocean', 'olive', 'orange', 'orbit',
+  'paddle', 'palace', 'panther', 'paper', 'pebble', 'phoenix',
+  'quartz', 'quest', 'quiet', 'quiver', 'rabbit', 'radar',
+  'ribbon', 'river', 'rocket', 'saddle', 'safari', 'satoshi',
+  'shadow', 'shield', 'silver', 'solar', 'sparrow', 'summit',
+  'tablet', 'target', 'temple', 'timber', 'token', 'tunnel',
+  'umbrella', 'unfold', 'unique', 'valley', 'velvet', 'vessel',
+  'violet', 'volcano', 'voyage', 'walnut', 'whisper', 'window',
+  'winter', 'wisdom', 'wizard', 'yellow', 'zebra', 'zenith'
 ];
 
 function generateSeedPhrase(wordCount = 12) {
@@ -41,14 +51,16 @@ function generateSeedPhrase(wordCount = 12) {
 }
 
 function derivePath(seedPhrase, path) {
-  // Simulated derivation - creates deterministic-looking fake addresses
+  // Simulated derivation using valid lowercase Bech32 characters
   const seed = seedPhrase.join('');
-  const chars = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  const bech32Chars = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
 
   let address = 'bc1q';
   for (let i = 0; i < 38; i++) {
-    const seedIndex = (seed.charCodeAt(i % seed.length) + path.charCodeAt(i % path.length) + i) % chars.length;
-    address += chars[seedIndex];
+    const seedIndex =
+      (seed.charCodeAt(i % seed.length) + path.charCodeAt(i % path.length) + i * 7) %
+      bech32Chars.length;
+    address += bech32Chars[seedIndex];
   }
   return address;
 }
@@ -284,18 +296,24 @@ export function SeedPhraseDemo() {
 
         <div className={styles.securityGrid}>
           <div className={styles.securityColumn}>
-            <h4 className={styles.doTitle}>✅ DO:</h4>
+            <h4 className={styles.doTitle}>
+              <Check size={16} style={{ verticalAlign: 'middle', marginRight: 6 }} />
+              DO:
+            </h4>
             <ul className={styles.securityList}>
-              <li>Write seed phrase on paper or engrave on metal backup</li>
-              <li>Store in multiple secure physical locations (fireproof safe, bank vault)</li>
-              <li>Use a hardware wallet (Trezor, Jade) for cold storage</li>
+              <li>Write seed phrase on paper or stamp/engrave it on a metal backup</li>
+              <li>Store backups in secure, private physical locations (e.g., home safe—avoid plaintext seeds in bank deposit boxes)</li>
+              <li>Use a hardware wallet (BitBox02, Trezor, Jade) for cold storage</li>
               <li>Test recovery process before funding wallet with real Bitcoin</li>
               <li>Keep it offline and completely private, never share with anyone</li>
             </ul>
           </div>
 
           <div className={styles.securityColumn}>
-            <h4 className={styles.dontTitle}>❌ NEVER:</h4>
+            <h4 className={styles.dontTitle}>
+              <X size={16} style={{ verticalAlign: 'middle', marginRight: 6 }} />
+              NEVER:
+            </h4>
             <ul className={styles.securityList}>
               <li>Take photos or screenshots of your seed phrase</li>
               <li>Store in email, cloud storage, password managers, or any digital format</li>

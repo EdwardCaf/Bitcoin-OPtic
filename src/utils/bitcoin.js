@@ -5,34 +5,36 @@ export const HALVING_INTERVAL = 210000;
 export const INITIAL_REWARD = 50;
 export const MAX_SUPPLY = 21000000;
 
-// Calculate block reward for a given block height
+// Calculate block reward (in BTC) for a given block height using Bitcoin's integer satoshi bit-shift
 export function getBlockReward(blockHeight) {
-  const halvings = Math.floor(blockHeight / HALVING_INTERVAL);
-  if (halvings >= 64) return 0; // After ~64 halvings, reward is 0
-  return INITIAL_REWARD / Math.pow(2, halvings);
+  const halvings = Math.floor(Math.max(0, blockHeight) / HALVING_INTERVAL);
+  if (halvings >= 33) return 0; // Bitcoin's subsidy reaches 0 satoshis at halving 33 (block 6,930,000)
+  const subsidySats = Number(5000000000n >> BigInt(halvings));
+  return subsidySats / 1e8;
 }
 
-// Calculate total supply at a given block height
+// Calculate total supply (in BTC) at a given block height
 export function getTotalSupply(blockHeight) {
-  let supply = 0;
-  let reward = INITIAL_REWARD;
-  let remaining = blockHeight;
+  let supplySats = 0n;
+  let remaining = Math.max(0, Math.floor(blockHeight));
+  let halving = 0;
 
-  while (remaining > 0 && reward > 0) {
+  while (remaining > 0 && halving < 33) {
+    const subsidySats = 5000000000n >> BigInt(halving);
+    if (subsidySats === 0n) break;
     const blocksAtThisReward = Math.min(remaining, HALVING_INTERVAL);
-    supply += blocksAtThisReward * reward;
+    supplySats += BigInt(blocksAtThisReward) * subsidySats;
     remaining -= blocksAtThisReward;
-    reward /= 2;
+    halving++;
   }
 
-  return Math.min(supply, MAX_SUPPLY);
+  return Math.min(Number(supplySats) / 1e8, MAX_SUPPLY);
 }
 
 // Get halving events up to a block height
 export function getHalvingEvents(maxBlockHeight = 2100000) {
   const events = [];
   let blockHeight = 0;
-  let reward = INITIAL_REWARD;
 
   // Actual halving years (approximately every 4 years)
   // Genesis: 2009, then halvings in 2012, 2016, 2020, 2024, 2028, ...
@@ -43,7 +45,9 @@ export function getHalvingEvents(maxBlockHeight = 2100000) {
   ];
   let halvingIndex = 0;
 
-  while (blockHeight <= maxBlockHeight && reward >= 0.00000001) {
+  while (blockHeight <= maxBlockHeight && halvingIndex < 33) {
+    const reward = getBlockReward(blockHeight);
+    if (reward <= 0) break;
     events.push({
       blockHeight,
       reward,
@@ -51,7 +55,6 @@ export function getHalvingEvents(maxBlockHeight = 2100000) {
       supply: getTotalSupply(blockHeight),
     });
     blockHeight += HALVING_INTERVAL;
-    reward /= 2;
     halvingIndex++;
   }
 
@@ -59,12 +62,14 @@ export function getHalvingEvents(maxBlockHeight = 2100000) {
 }
 
 // Current block height (approximate, for demo purposes)
-export const CURRENT_BLOCK_HEIGHT = 840000; // Post April 2024 halving
+export const CURRENT_BLOCK_HEIGHT = 930000;
 
 // Generate a fake Bitcoin address
 export function generateAddress(type = "p2pkh") {
-  const chars = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  const base58Chars = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  const bech32Chars = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
   let address = "";
+  let chars = base58Chars;
 
   switch (type) {
     case "p2pkh":
@@ -75,12 +80,17 @@ export function generateAddress(type = "p2pkh") {
       break;
     case "bech32":
       address = "bc1q";
+      chars = bech32Chars;
+      break;
+    case "bech32m":
+      address = "bc1p";
+      chars = bech32Chars;
       break;
     default:
       address = "1";
   }
 
-  const length = type === "bech32" ? 38 : 33;
+  const length = type === "bech32" ? 42 : type === "bech32m" ? 62 : 34;
   while (address.length < length) {
     address += chars[Math.floor(Math.random() * chars.length)];
   }
@@ -194,9 +204,11 @@ export const SAMPLE_RECIPIENTS = [
 // A UTXO is considered "dust" if the cost to spend it exceeds its value
 export const DUST_RELAY_FEE = 3; // sat/vB - minimum relay fee
 export const INPUT_SIZE_VBYTES = 68; // Average input size for P2WPKH
+export const OUTPUT_SIZE_VBYTES = 31; // Average output size for P2WPKH
+export const TX_OVERHEAD_VBYTES = 10.5; // SegWit transaction overhead
 
 export function calculateDustThreshold(feeRate) {
-  // Dust threshold = cost to spend the input at current fee rate
+  // Economic dust threshold = cost to spend the input at current fee rate
   return INPUT_SIZE_VBYTES * feeRate;
 }
 
@@ -231,20 +243,22 @@ export function classifyUTXO(utxoAmount, feeRate) {
 }
 
 // Calculate consolidation cost and savings
-export function calculateConsolidation(utxos, feeRate) {
+export function calculateConsolidation(utxos, feeRate, futureFeeRate = feeRate * 4) {
   const inputCount = utxos.length;
   const outputCount = 1; // Consolidating to single UTXO
 
-  // Transaction size for consolidation
-  const txSize = 10 + inputCount * INPUT_SIZE_VBYTES + 34 * outputCount;
+  // Transaction size for consolidation (P2WPKH)
+  const txSize = Math.ceil(
+    TX_OVERHEAD_VBYTES + inputCount * INPUT_SIZE_VBYTES + OUTPUT_SIZE_VBYTES * outputCount
+  );
   const consolidationFee = txSize * feeRate;
 
   const totalValue = utxos.reduce((sum, u) => sum + u.amount, 0);
-  const consolidatedValue = totalValue - consolidationFee;
+  const consolidatedValue = Math.max(0, totalValue - consolidationFee);
 
-  // Calculate future savings (spending 1 UTXO vs many)
-  const futureSpendCostBefore = inputCount * INPUT_SIZE_VBYTES * feeRate;
-  const futureSpendCostAfter = 1 * INPUT_SIZE_VBYTES * feeRate;
+  // Calculate future savings when spending in a higher-fee environment (1 input vs many)
+  const futureSpendCostBefore = inputCount * INPUT_SIZE_VBYTES * futureFeeRate;
+  const futureSpendCostAfter = 1 * INPUT_SIZE_VBYTES * futureFeeRate;
   const futureSavings = futureSpendCostBefore - futureSpendCostAfter;
 
   return {
@@ -253,6 +267,7 @@ export function calculateConsolidation(utxos, feeRate) {
     consolidationFee,
     totalValue,
     consolidatedValue,
+    futureFeeRate,
     futureSpendCostBefore,
     futureSpendCostAfter,
     futureSavings,
@@ -312,62 +327,112 @@ export const COIN_SELECTION_STRATEGIES = {
   },
 };
 
+// Helper: compute P2WPKH tx vSize, fee, and change for a given selection
+function finalizeSelection(selected, targetAmount, feeRate) {
+  const inputCount = selected.length;
+  const total = selected.reduce((sum, u) => sum + u.amount, 0);
+  const dustLimit = calculateDustThreshold(feeRate);
+
+  // Check if there is enough left over to justify a change output
+  const sizeTwoOutputs = Math.ceil(
+    TX_OVERHEAD_VBYTES + inputCount * INPUT_SIZE_VBYTES + OUTPUT_SIZE_VBYTES * 2
+  );
+  const feeTwoOutputs = sizeTwoOutputs * feeRate;
+  const potentialChange = total - targetAmount - feeTwoOutputs;
+
+  if (potentialChange > dustLimit) {
+    return {
+      selected,
+      total,
+      fee: feeTwoOutputs,
+      change: potentialChange,
+      txSize: sizeTwoOutputs,
+      sufficient: true,
+    };
+  }
+
+  // Single output (no change — any leftover below dust goes to miner fee)
+  const sizeOneOutput = Math.ceil(
+    TX_OVERHEAD_VBYTES + inputCount * INPUT_SIZE_VBYTES + OUTPUT_SIZE_VBYTES
+  );
+  const minFeeOneOutput = sizeOneOutput * feeRate;
+  const sufficient = total >= targetAmount + minFeeOneOutput;
+  const fee = sufficient ? total - targetAmount : minFeeOneOutput;
+
+  return {
+    selected,
+    total,
+    fee,
+    change: 0,
+    txSize: sizeOneOutput,
+    sufficient,
+  };
+}
+
 // Helper: Greedy coin selection
 function selectGreedy(sortedUtxos, targetAmount, feeRate) {
   const selected = [];
   let total = 0;
 
   for (const utxo of sortedUtxos) {
-    if (total >= targetAmount) break;
     selected.push(utxo);
     total += utxo.amount;
+    const minSize = Math.ceil(
+      TX_OVERHEAD_VBYTES + selected.length * INPUT_SIZE_VBYTES + OUTPUT_SIZE_VBYTES
+    );
+    if (total >= targetAmount + minSize * feeRate) break;
   }
 
-  // Calculate fee and change
-  const inputCount = selected.length;
-  const hasChange = total > targetAmount;
-  const outputCount = hasChange ? 2 : 1;
-  const txSize = 10 + inputCount * INPUT_SIZE_VBYTES + 34 * outputCount;
-  const fee = txSize * feeRate;
-  const change = Math.max(0, total - targetAmount - fee);
-
-  return {
-    selected,
-    total,
-    fee,
-    change,
-    txSize,
-    sufficient: total >= targetAmount + fee,
-  };
+  return finalizeSelection(selected, targetAmount, feeRate);
 }
 
-// Helper: Try to find exact match (simplified branch and bound)
+// Helper: Try to find exact/near-exact match (simplified branch and bound over subsets)
 function selectExactMatch(utxos, targetAmount, feeRate) {
-  // First, try to find a single UTXO that's close to target
-  const singleUtxoFee = (10 + INPUT_SIZE_VBYTES + 34) * feeRate;
-  const targetWithFee = targetAmount + singleUtxoFee;
+  const dustLimit = calculateDustThreshold(feeRate);
+  let bestChangeless = null;
+  let bestSingleOrSmallChange = null;
 
-  // Sort by how close they are to target
-  const candidates = utxos
-    .filter((u) => u.amount >= targetWithFee)
-    .sort((a, b) => a.amount - targetWithFee - (b.amount - targetWithFee));
+  // Search subsets (UTXO list is small in demo, <= 12)
+  const limit = Math.min(utxos.length, 12);
+  const pool = utxos.slice(0, limit);
+  const totalMasks = 1 << limit;
 
-  if (candidates.length > 0) {
-    const selected = [candidates[0]];
-    const total = candidates[0].amount;
-    const change = total - targetAmount - singleUtxoFee;
+  for (let mask = 1; mask < totalMasks; mask++) {
+    const subset = [];
+    for (let i = 0; i < limit; i++) {
+      if (mask & (1 << i)) subset.push(pool[i]);
+    }
+    const result = finalizeSelection(subset, targetAmount, feeRate);
+    if (!result.sufficient) continue;
 
-    return {
-      selected,
-      total,
-      fee: singleUtxoFee,
-      change: change > 0 ? change : 0,
-      txSize: 10 + INPUT_SIZE_VBYTES + (change > 0 ? 68 : 34),
-      sufficient: true,
-    };
+    // Prefer a true changeless match (excess within dust limit)
+    if (result.change === 0) {
+      const waste = result.fee;
+      if (
+        !bestChangeless ||
+        waste < bestChangeless.fee ||
+        (waste === bestChangeless.fee && subset.length < bestChangeless.selected.length)
+      ) {
+        bestChangeless = result;
+      }
+    } else if (
+      !bestSingleOrSmallChange ||
+      result.change < bestSingleOrSmallChange.change ||
+      (result.change === bestSingleOrSmallChange.change && result.fee < bestSingleOrSmallChange.fee)
+    ) {
+      bestSingleOrSmallChange = result;
+    }
   }
 
-  // Fallback to greedy
+  if (bestChangeless && bestChangeless.fee <= bestChangeless.txSize * feeRate + dustLimit) {
+    return bestChangeless;
+  }
+
+  if (bestSingleOrSmallChange) {
+    return bestSingleOrSmallChange;
+  }
+
+  // Fallback to greedy largest-first
   return selectGreedy(
     [...utxos].sort((a, b) => b.amount - a.amount),
     targetAmount,
@@ -402,7 +467,7 @@ export function generateManagementUTXOs() {
       id: "utxo-med-2",
       txid: generateTxId(),
       vout: 0,
-      amount: 3500000, // 0.035 BTC
+      amount: 1500000, // 0.015 BTC
       address: generateAddress("bech32"),
       confirmations: 288,
       label: "Change from purchase",
@@ -412,7 +477,7 @@ export function generateManagementUTXOs() {
       id: "utxo-small-1",
       txid: generateTxId(),
       vout: 2,
-      amount: 500000, // 0.005 BTC (5000 sats)
+      amount: 504000, // 504,000 sats (pairs with 1.5M for near-exact 2M match)
       address: generateAddress("bech32"),
       confirmations: 50,
       label: "Small payment",
@@ -422,7 +487,7 @@ export function generateManagementUTXOs() {
       id: "utxo-small-2",
       txid: generateTxId(),
       vout: 0,
-      amount: 250000, // 0.0025 BTC (2500 sats)
+      amount: 100000, // 100,000 sats
       address: generateAddress("bech32"),
       confirmations: 20,
       label: "Tip received",
@@ -432,7 +497,7 @@ export function generateManagementUTXOs() {
       id: "utxo-tiny-1",
       txid: generateTxId(),
       vout: 1,
-      amount: 50000, // 500 sats
+      amount: 8000, // 8,000 sats — inefficient at normal fees, dust at high fees
       address: generateAddress("bech32"),
       confirmations: 100,
       label: "Leftover change",
@@ -442,7 +507,7 @@ export function generateManagementUTXOs() {
       id: "utxo-tiny-2",
       txid: generateTxId(),
       vout: 0,
-      amount: 25000, // 250 sats
+      amount: 3000, // 3,000 sats — inefficient at 20 sat/vB, dust at 50 sat/vB
       address: generateAddress("bech32"),
       confirmations: 80,
       label: "Dust from split",
@@ -452,7 +517,7 @@ export function generateManagementUTXOs() {
       id: "utxo-dust-1",
       txid: generateTxId(),
       vout: 3,
-      amount: 5000, // 50 sats - actual dust
+      amount: 900, // 900 sats — dust at 20 sat/vB
       address: generateAddress("bech32"),
       confirmations: 200,
       label: "Legacy dust",
@@ -462,7 +527,7 @@ export function generateManagementUTXOs() {
       id: "utxo-dust-2",
       txid: generateTxId(),
       vout: 0,
-      amount: 2000, // 20 sats - dust
+      amount: 350, // 350 sats — dust at >=6 sat/vB
       address: generateAddress("bech32"),
       confirmations: 150,
       label: "Micro change",

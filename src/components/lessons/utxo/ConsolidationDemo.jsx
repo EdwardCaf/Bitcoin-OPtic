@@ -13,9 +13,11 @@ import {
   ChevronUp
 } from 'lucide-react';
 import { Card, Badge } from '../../common';
-import { 
+import {
   formatSats,
-  INPUT_SIZE_VBYTES
+  INPUT_SIZE_VBYTES,
+  OUTPUT_SIZE_VBYTES,
+  TX_OVERHEAD_VBYTES
 } from '../../../utils/bitcoin';
 import styles from './ConsolidationDemo.module.css';
 
@@ -42,8 +44,10 @@ function calculateConsolidationWithScenarios(utxos, currentFeeRate) {
   const inputCount = utxos.length;
   const outputCount = 1;
   
-  // Consolidation transaction size and cost (paid now)
-  const consolidationTxSize = 10 + (inputCount * INPUT_SIZE_VBYTES) + (34 * outputCount);
+  // Consolidation transaction size and cost (paid now, P2WPKH)
+  const consolidationTxSize = Math.ceil(
+    TX_OVERHEAD_VBYTES + inputCount * INPUT_SIZE_VBYTES + OUTPUT_SIZE_VBYTES * outputCount
+  );
   const consolidationFee = consolidationTxSize * currentFeeRate;
   
   const totalValue = utxos.reduce((sum, u) => sum + u.amount, 0);
@@ -271,7 +275,7 @@ export function ConsolidationDemo() {
                               Without consolidation
                             </span>
                             <span className={styles.detailValue}>
-                              {consolidationStats.inputCount} inputs x {scenario.futureRate} sat/vB = {formatSats(scenario.futureSpendCostBefore)}
+                              {consolidationStats.inputCount} inputs × {INPUT_SIZE_VBYTES} vB × {scenario.futureRate} sat/vB = {formatSats(scenario.futureSpendCostBefore)}
                             </span>
                           </div>
                           <div className={styles.detailItem}>
@@ -279,7 +283,7 @@ export function ConsolidationDemo() {
                               With consolidation
                             </span>
                             <span className={styles.detailValue}>
-                              1 input x {scenario.futureRate} sat/vB = {formatSats(scenario.futureSpendCostAfter)}
+                              1 input × {INPUT_SIZE_VBYTES} vB × {scenario.futureRate} sat/vB = {formatSats(scenario.futureSpendCostAfter)}
                             </span>
                           </div>
                           <div className={styles.detailItem}>

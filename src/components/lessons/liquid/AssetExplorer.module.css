@@ -130,9 +130,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--font-size-xl);
+  font-size: var(--text-xl);
   font-weight: 700;
-  color: #0b1017;
+  color: var(--text-inverse);
 }
 
 .detailsHeader h4 {
@@ -243,13 +243,13 @@
 .stepNumber {
   width: 28px;
   height: 28px;
-  border-radius: 0;
+  border-radius: var(--radius-full);
   background: var(--accent-fill);
   color: var(--accent-ink);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--font-size-sm);
+  font-size: var(--text-sm);
   font-weight: 600;
   flex-shrink: 0;
 }
@@ -291,12 +291,8 @@
 }
 
 .infoBox p {
-  font-size: var(--font-size-sm);
+  font-size: var(--text-sm);
   color: var(--text-secondary);
   margin: 0;
   line-height: 1.6;
-}
-
-:global(:root[data-theme='light']) .assetIcon {
-  color: var(--text-primary) !important;
 }

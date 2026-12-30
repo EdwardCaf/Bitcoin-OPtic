@@ -327,12 +327,12 @@ function MaintenanceSection() {
           <p>
             A full node is the recommended target for a dedicated setup because
             of what features it allows for. It is important to check storage
-            space on your Node as this can quickly run out if your are running
+            space on your Node as this can quickly run out if you are running
             other apps.
           </p>
           <p>
             Pruned nodes reduce disk usage, but are just insufficient for what
-            mode node runners will demand of their node.
+            most node runners will demand of their node.
           </p>
         </Card>
 

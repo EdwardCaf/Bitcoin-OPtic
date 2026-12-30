@@ -1,12 +1,11 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, Coins, TrendingUp, Clock, Info } from 'lucide-react';
-import { Card, Slider, Badge, Accordion } from '../../common';
-import { 
-  getBlockReward, 
-  getTotalSupply, 
+import { Calendar, Coins, TrendingUp, Clock } from 'lucide-react';
+import { Card, Slider, Accordion } from '../../common';
+import {
+  getBlockReward,
+  getTotalSupply,
   getHalvingEvents,
-  HALVING_INTERVAL,
   MAX_SUPPLY,
   CURRENT_BLOCK_HEIGHT
 } from '../../../utils/bitcoin';
@@ -37,7 +36,6 @@ export function HalvingTimeline() {
     return {
       blockHeight: nextEvent.blockHeight,
       blocksRemaining: nextEvent.blockHeight - blockHeight,
-      estimatedDate: new Date(2009, 0, 3).getTime() + (nextEvent.blockHeight * 10 * 60 * 1000)
     };
   }, [blockHeight, currentEra]);
 
@@ -115,7 +113,7 @@ export function HalvingTimeline() {
             <div className={styles.statContent}>
               <span className={styles.statLabel}>Halving Era</span>
               <span className={styles.statValue}>
-                {currentEra + 1} of ~32
+                {currentEra + 1} of 33
               </span>
             </div>
           </div>
@@ -168,10 +166,11 @@ export function HalvingTimeline() {
               const isPast = index < currentEra;
               
               return (
-                <div 
+                <button
                   key={index}
+                  type="button"
                   className={`${styles.timelineItem} ${isActive ? styles.active : ''} ${isPast ? styles.past : ''}`}
-                  onClick={() => setBlockHeight(event.blockHeight + 1000)}
+                  onClick={() => setBlockHeight(event.blockHeight)}
                 >
                   <div className={styles.timelineDot} />
                   <div className={styles.timelineContent}>
@@ -181,7 +180,7 @@ export function HalvingTimeline() {
                       Block {formatNumber(event.blockHeight)}
                     </span>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>

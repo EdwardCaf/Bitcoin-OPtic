@@ -1,29 +1,28 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Pickaxe, 
-  Play, 
-  Pause, 
-  RotateCcw, 
-  Zap, 
+import {
+  Pickaxe,
+  Play,
+  Pause,
+  RotateCcw,
   Target,
   Trophy,
   ChevronUp,
   ChevronDown
 } from 'lucide-react';
-import { Card, Button, Slider, Badge, Accordion } from '../../common';
+import { Card, Button, Slider, Badge } from '../../common';
 import { sha256 } from '../../../utils/hash';
 import styles from './NonceFinder.module.css';
 
 export function NonceFinder() {
-  const [blockData] = useState('Block #840001 | Prev: 0000...abc | Txs: 3,421');
+  const [blockData] = useState('Block #930001 | Prev: 0000...abc | Txs: 3,421');
   const [nonce, setNonce] = useState(0);
   const [hash, setHash] = useState('');
   const [difficulty, setDifficulty] = useState(2);
   const [isAutoMining, setIsAutoMining] = useState(false);
   const [miningSpeed, setMiningSpeed] = useState(50);
   const [attempts, setAttempts] = useState(0);
-  const [startTime, setStartTime] = useState(null);
+  const [elapsedTime, setElapsedTime] = useState(0);
   const [found, setFound] = useState(false);
   const [hashHistory, setHashHistory] = useState([]);
   const miningRef = useRef(null);
@@ -42,58 +41,105 @@ export function NonceFinder() {
     return await sha256(data);
   }, [blockData]);
 
-  // Update hash when nonce changes
+  // Update hash & history atomically when nonce changes
   useEffect(() => {
-    computeHash(nonce).then(h => {
+    let cancelled = false;
+    computeHash(nonce).then((h) => {
+      if (cancelled) return;
+      const valid = meetsTarget(h);
       setHash(h);
-      if (meetsTarget(h) && !found) {
+      setHashHistory((prev) => [{ nonce, hash: h, valid }, ...prev].slice(0, 8));
+      if (valid && !found) {
         setFound(true);
         setIsAutoMining(false);
       }
     });
+    return () => {
+      cancelled = true;
+    };
   }, [nonce, computeHash, meetsTarget, found]);
 
-  // Auto-mining loop
+  // Auto-mining loop (uses batched checks for difficulty >= 4 so high difficulty stays responsive)
   useEffect(() => {
-    if (isAutoMining && !found) {
-      const interval = Math.max(10, 200 - miningSpeed * 2);
+    if (!isAutoMining || found) {
+      if (miningRef.current) clearInterval(miningRef.current);
+      return;
+    }
+
+    const interval = Math.max(15, 200 - miningSpeed * 2);
+    const batchSize = difficulty >= 4 ? 40 : 1;
+
+    if (batchSize === 1) {
       miningRef.current = setInterval(() => {
-        setNonce(n => n + 1);
-        setAttempts(a => a + 1);
+        setNonce((n) => n + 1);
+        setAttempts((a) => a + 1);
       }, interval);
     } else {
-      if (miningRef.current) {
-        clearInterval(miningRef.current);
-      }
+      let active = true;
+      let currentNonce = nonce;
+      const runBatch = async () => {
+        while (active) {
+          let hitNonce = null;
+          for (let i = 0; i < batchSize; i++) {
+            currentNonce += 1;
+            const h = await computeHash(currentNonce);
+            if (!active) return;
+            if (meetsTarget(h)) {
+              hitNonce = currentNonce;
+              break;
+            }
+          }
+          if (!active) return;
+          setAttempts((a) => a + batchSize);
+          setNonce(hitNonce ?? currentNonce);
+          if (hitNonce !== null) return;
+          await new Promise((r) => setTimeout(r, interval));
+        }
+      };
+      runBatch();
+      return () => {
+        active = false;
+      };
     }
-    return () => {
-      if (miningRef.current) {
-        clearInterval(miningRef.current);
-      }
-    };
-  }, [isAutoMining, found, miningSpeed]);
 
-  // Track time
+    return () => {
+      if (miningRef.current) clearInterval(miningRef.current);
+    };
+  }, [isAutoMining, found, miningSpeed, difficulty, computeHash, meetsTarget]);
+
+  // Track elapsed mining seconds only while actively auto-mining
   useEffect(() => {
-    if (isAutoMining && !startTime) {
-      setStartTime(Date.now());
-    }
-  }, [isAutoMining, startTime]);
+    if (!isAutoMining || found) return;
+    const timer = setInterval(() => {
+      setElapsedTime((t) => t + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isAutoMining, found]);
 
   const handleManualIncrement = (amount) => {
     if (found) return;
-    setNonce(n => Math.max(0, n + amount));
-    setAttempts(a => a + Math.abs(amount));
+    setNonce((n) => Math.max(0, n + amount));
+    setAttempts((a) => a + 1);
   };
 
-  const handleReset = () => {
+  const handleReset = useCallback(() => {
     setNonce(0);
     setAttempts(0);
     setFound(false);
-    setStartTime(null);
+    setElapsedTime(0);
     setIsAutoMining(false);
     setHashHistory([]);
-  };
+  }, []);
+
+  // Close celebration modal on Escape
+  useEffect(() => {
+    if (!found) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') handleReset();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [found, handleReset]);
 
   const handleToggleMining = () => {
     if (found) {
@@ -103,17 +149,6 @@ export function NonceFinder() {
     }
   };
 
-  // Add to history
-  useEffect(() => {
-    if (hash) {
-      setHashHistory(prev => {
-        const newHistory = [{ nonce, hash, valid: meetsTarget(hash) }, ...prev];
-        return newHistory.slice(0, 8);
-      });
-    }
-  }, [hash, nonce, meetsTarget]);
-
-  const elapsedTime = startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
   const hashRate = elapsedTime > 0 ? Math.round(attempts / elapsedTime) : 0;
 
   return (
@@ -335,6 +370,9 @@ export function NonceFinder() {
           >
             <motion.div
               className={styles.celebration}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Block Mined"
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
