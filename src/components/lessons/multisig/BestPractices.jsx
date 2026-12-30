@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   CheckCircle,
@@ -27,7 +26,7 @@ const dosAndDonts = {
     {
       icon: HardDrive,
       title: 'Use different hardware vendors',
-      description: 'Mix brands (e.g., Ledger + Trezor) to avoid single-vendor firmware vulnerabilities.'
+      description: 'Mix brands (e.g., BitBox02 + Trezor + Jade) to avoid single-vendor firmware vulnerabilities.'
     },
     {
       icon: FileCheck,
@@ -88,6 +87,13 @@ const securityTiers = [
     setup: 'Single hardware wallet with seed backup'
   },
   {
+    tier: 'Growing',
+    value: '$10K - $50K',
+    color: 'var(--cyan)',
+    recommendation: 'Single-sig hardware wallet with a metal backup (and optional passphrase) is usually ideal; begin learning multisig.',
+    setup: 'Hardware wallet + metal seed backup (optional passphrase)'
+  },
+  {
     tier: 'Moderate',
     value: '$50K - $250K',
     color: 'var(--info)',
@@ -113,7 +119,7 @@ const securityTiers = [
 const commonMistakes = [
   {
     title: 'Single Vendor Dependency',
-    description: 'Using three hardware wallets means one firmware bug could affect all your keys. Mix vendors: Foundation + Trezor + Jade, or similar.',
+    description: 'Using three hardware wallets from the same vendor means one firmware bug could affect all your keys. Mix vendors: Foundation + Trezor + Jade, or similar.',
     severity: 'high'
   },
   {

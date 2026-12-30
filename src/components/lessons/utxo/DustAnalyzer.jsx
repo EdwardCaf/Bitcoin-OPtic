@@ -1,18 +1,15 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Coins, 
-  AlertTriangle, 
+import {
+  Coins,
+  AlertTriangle,
   CheckCircle2,
   AlertCircle,
-  TrendingUp,
   Lock,
-  Unlock,
   Info,
-  RefreshCw,
   Sparkles
 } from 'lucide-react';
-import { Card, Button, Accordion, Badge, Slider } from '../../common';
+import { Card, Accordion, Badge, Slider } from '../../common';
 import { 
   generateManagementUTXOs, 
   classifyUTXO, 
@@ -214,7 +211,16 @@ export function DustAnalyzer() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.03 }}
                   className={`${styles.utxoRow} ${styles[utxo.classification.status]}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-expanded={showDetails === utxo.id}
                   onClick={() => setShowDetails(showDetails === utxo.id ? null : utxo.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setShowDetails(showDetails === utxo.id ? null : utxo.id);
+                    }
+                  }}
                 >
                   <div className={styles.utxoMain}>
                     <div 
@@ -294,8 +300,11 @@ export function DustAnalyzer() {
         icon={<Sparkles size={16} />}
       >
         <p>
-          <strong>Dust</strong> refers to UTXOs that are uneconomical to spend because the 
-          transaction fee would exceed the UTXO's value. The dust threshold varies with fee rates (assuming single input with Native Segwit):
+          <strong>Economic Dust vs. Protocol Dust:</strong> Bitcoin Core enforces a fixed{' '}
+          <em>protocol dust relay limit</em> (294 sats for Native SegWit / 546 sats for Legacy) below
+          which standard nodes won&apos;t relay outputs. Above that, <strong>economic dust</strong>{' '}
+          depends on the current fee rate—any UTXO whose cost to spend (68 vB × fee rate for Native SegWit)
+          exceeds its value:
         </p>
         <ul>
           <li>

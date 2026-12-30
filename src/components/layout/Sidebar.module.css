@@ -1,7 +1,9 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 40;
 }
 
@@ -37,7 +39,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: var(--spacing-md) 12px;
+  padding: 14px 12px 12px;
   overflow: hidden;
 }
 
@@ -45,11 +47,11 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding-right: 3px;
+  padding-right: 2px;
 }
 
 .section {
-  margin-bottom: var(--spacing-xs);
+  margin-bottom: 10px;
 }
 
 .nav {
@@ -57,7 +59,7 @@
   flex-direction: column;
   gap: 2px;
   overflow: hidden;
-  padding: 2px 0 var(--spacing-sm);
+  padding: 4px 0 6px;
 }
 
 .groupHeader {
@@ -65,15 +67,15 @@
   align-items: center;
   width: 100%;
   gap: 6px;
-  padding: 8px 10px;
+  padding: 6px 10px;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   cursor: pointer;
   text-align: left;
   transition: background var(--transition-fast), color var(--transition-fast);
-  min-height: 44px;
+  min-height: 32px;
   font-family: var(--font-sans);
 }
 
@@ -84,13 +86,15 @@
 
 .groupTitle {
   flex: 1;
-  font-size: var(--text-sm);
+  font-size: 0.72rem;
   font-weight: 600;
-  line-height: 1.5;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  line-height: 1.4;
 }
 
 .activeGroupHeader {
-  color: var(--text-primary);
+  color: var(--text-secondary);
 }
 
 .groupChevron {
@@ -109,9 +113,9 @@
 .studyGuidesLink {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  min-height: 44px;
+  gap: 10px;
+  padding: 7px 10px;
+  min-height: 36px;
   border-radius: var(--radius-md);
   color: var(--text-secondary);
   text-decoration: none;
@@ -133,7 +137,6 @@
 .studyGuidesLink.active {
   background: var(--bitcoin-orange-subtle);
   color: var(--bitcoin-orange);
-  box-shadow: inset 3px 0 0 var(--bitcoin-orange);
 }
 
 .active .navTitle {
@@ -144,10 +147,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   color: var(--text-muted);
   flex-shrink: 0;
+}
+
+.navItem:hover .navIcon,
+.resourcesLink:hover .navIcon,
+.supportLink:hover .navIcon {
+  color: var(--text-secondary);
 }
 
 .active .navIcon {
@@ -155,42 +164,39 @@
 }
 
 .navTitle {
-  font-weight: 400;
-  font-size: var(--text-sm);
+  font-weight: 450;
+  font-size: 0.875rem;
   flex: 1;
   white-space: normal;
   font-family: var(--font-sans);
-  line-height: 1.5;
+  line-height: 1.4;
   overflow-wrap: break-word;
 }
 
 .navArrow {
-  color: var(--text-muted);
-  flex-shrink: 0;
-  visibility: hidden;
-}
-
-.active .navArrow {
-  visibility: visible;
+  display: none;
 }
 
 .quickLinks {
   flex-shrink: 0;
-  margin-top: var(--spacing-sm);
-  padding-top: var(--spacing-sm);
+  margin-top: 8px;
+  padding-top: 10px;
   border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .footer {
-  margin-top: var(--spacing-sm);
-  padding: var(--spacing-sm) 10px 0;
+  margin-top: 8px;
+  padding: 10px 10px 2px;
   border-top: 1px solid var(--border-subtle);
 }
 
 .footerText {
-  font-size: var(--text-xs);
+  font-size: 0.7rem;
   color: var(--text-muted);
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 .groupHeader:focus-visible,
@@ -200,6 +206,14 @@
 .studyGuidesLink:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
+}
+
+@media (max-width: 1023px) {
+  .navItem,
+  .resourcesLink,
+  .supportLink {
+    min-height: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

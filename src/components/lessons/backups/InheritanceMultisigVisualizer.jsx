@@ -30,7 +30,7 @@ const keyPlan = {
 };
 
 const itemIcons = {
-  "Key 1: daily signer": Key,
+  "Key 1: hardware wallet": Key,
   "Key 2: hardware wallet": Key,
   "Key 3: family/custody key": Key,
   "Sealed instructions / will": FileText,

@@ -19,9 +19,11 @@ export function XpubExplainer() {
 
       <div className={styles.content}>
         <p className={styles.description}>
-          An <strong>extended public key (xpub)</strong> is derived from your seed phrase and can generate 
-          all child public keys in your wallet. This allows watch-only wallets to track your balance 
-          and generate receiving addresses without access to your private keys.
+          An <strong>extended public key (xpub)</strong>—often shown as a <code>zpub</code> or
+          inside an <strong>output descriptor</strong> for modern Native SegWit wallets—is derived
+          from your seed phrase and can generate all child public keys in your wallet. This allows
+          watch-only wallets to track your balance and generate receiving addresses without access
+          to your private keys.
         </p>
 
         {/* Diagram */}

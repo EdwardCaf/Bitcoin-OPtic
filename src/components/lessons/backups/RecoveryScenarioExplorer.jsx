@@ -32,7 +32,7 @@ const scenarios = [
     description:
       "If the device also fails, there is no remaining way to reconstruct the private keys.",
     action:
-      "Copy down the seed phrase again onto paper or ideally metal before device possibly breaks. If seed was compromised, create new seed and move funds over.",
+      "Hardware wallets do not allow re-viewing or exporting your seed phrase after setup. Immediately generate a brand-new wallet/seed on a secure device, back it up properly, and sweep all funds to the new wallet before your device fails.",
   },
   {
     id: "forgot-passphrase",

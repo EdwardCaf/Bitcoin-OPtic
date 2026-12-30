@@ -32,7 +32,7 @@ const coordinatorFeatures = {
     'Sign transactions',
     'Access your funds without the signer'
   ],
-  examples: ['Sparrow', 'Nunchuk', 'Specter', 'Electrum']
+  examples: ['Sparrow', 'Nunchuk', 'BlueWallet', 'Electrum']
 };
 
 const signerFeatures = {
@@ -48,7 +48,7 @@ const signerFeatures = {
     'Broadcast transactions',
     'Track your transaction history'
   ],
-  examples: ['Trezor', 'Ledger', 'Jade']
+  examples: ['BitBox02', 'Trezor', 'Jade', 'Passport']
 };
 
 const communicationMethods = [

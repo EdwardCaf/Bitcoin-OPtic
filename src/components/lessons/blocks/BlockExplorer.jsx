@@ -1,54 +1,60 @@
-import { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Box, 
-  Hash, 
-  Clock, 
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  Box,
+  Clock,
   Layers,
-  ChevronRight,
   ArrowRight,
   Link as LinkIcon,
   FileText
 } from 'lucide-react';
-import { Card, Badge, Tooltip, Accordion } from '../../common';
-import { sha256 } from '../../../utils/hash';
+import { Card, Badge } from '../../common';
 import { generateTxId } from '../../../utils/bitcoin';
 import styles from './BlockExplorer.module.css';
 
-// Generate sample blocks
+// Generate sample blocks with full 64-char hex hashes
 function generateBlocks(count = 5) {
   const blocks = [];
-  let prevHash = '0000000000000000000000000000000000000000000000000000000000000000';
-  
+  let prevHash = '0000000000000000000' + generateTxId().slice(0, 45);
+
   for (let i = 0; i < count; i++) {
-    const height = 840000 + i;
-    const txCount = Math.floor(Math.random() * 2000) + 500;
-    const blockHash = '0000000000000000000' + Math.random().toString(16).slice(2, 47);
-    
+    const height = 930000 + i;
+    const txCount = Math.floor(Math.random() * 2000) + 1200;
+    const blockHash = '0000000000000000000' + generateTxId().slice(0, 45);
+
     blocks.push({
       height,
       hash: blockHash,
       prevHash,
       timestamp: Date.now() - (count - i) * 10 * 60 * 1000,
       txCount,
-      size: Math.floor(Math.random() * 1500000) + 500000,
+      size: Math.floor(Math.random() * 1200000) + 800000,
       nonce: Math.floor(Math.random() * 4000000000),
       merkleRoot: generateTxId(),
-      difficulty: '53.91T',
+      difficulty: '110.45T',
       version: 0x20000000
     });
-    
+
     prevHash = blockHash;
   }
-  
-  return blocks.reverse();
+
+  return blocks;
 }
 
 function BlockCard({ block, isSelected, onClick, isLatest }) {
   return (
     <motion.div
       className={`${styles.blockCard} ${isSelected ? styles.selected : ''}`}
+      role="button"
+      tabIndex={0}
+      aria-pressed={isSelected}
       onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
       layout
@@ -162,7 +168,7 @@ function BlockDetails({ block }) {
 
 export function BlockExplorer() {
   const [blocks] = useState(() => generateBlocks(5));
-  const [selectedBlock, setSelectedBlock] = useState(blocks[0]);
+  const [selectedBlock, setSelectedBlock] = useState(blocks[blocks.length - 1]);
   
   return (
     <div className={styles.container}>
@@ -189,7 +195,7 @@ export function BlockExplorer() {
                 block={block}
                 isSelected={selectedBlock?.height === block.height}
                 onClick={() => setSelectedBlock(block)}
-                isLatest={index === 0}
+                isLatest={index === blocks.length - 1}
               />
               {index < blocks.length - 1 && (
                 <div className={styles.chainLink}>

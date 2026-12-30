@@ -1,36 +1,18 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Clock, Zap, TrendingUp, Box } from 'lucide-react';
-import { Card } from '../../common';
+import { Clock, Zap, Box } from 'lucide-react';
+import { Card, Slider } from '../../common';
 import styles from './FeeVisualizer.module.css';
 
-// Fee priority configurations
-const PRIORITIES = {
-  high: {
-    label: 'High Priority',
-    feeRate: '50+ sat/vB',
-    time: '~10 minutes',
-    targetBlock: 1,
-    color: 'var(--success)',
-    description: 'Your transaction jumps to the front of the queue and gets included in the next block.',
-  },
-  medium: {
-    label: 'Medium Priority',
-    feeRate: '20-50 sat/vB',
-    time: '~30 minutes',
-    targetBlock: 2,
-    color: 'var(--warning)',
-    description: 'Your transaction waits behind higher-fee transactions but confirms within a few blocks.',
-  },
-  low: {
-    label: 'Low Priority',
-    feeRate: '1-20 sat/vB',
-    time: '1+ hours',
-    targetBlock: 4,
-    color: 'var(--error)',
-    description: 'Your transaction waits at the back of the queue. It may take a while to confirm.',
-  },
-};
+const TYPICAL_SEGWIT_VBYTES = 141; // 1-in, 2-out Native SegWit (P2WPKH)
+
+// Quick fee presets (busy-mempool example)
+const PRESETS = [
+  { key: 'high', label: 'High Priority', rate: 60, range: '50+ sat/vB', color: 'var(--success)' },
+  { key: 'medium', label: 'Medium Priority', rate: 30, range: '25–49 sat/vB', color: 'var(--warning)' },
+  { key: 'economy', label: 'Economy', rate: 15, range: '10–24 sat/vB', color: 'var(--warning)' },
+  { key: 'low', label: 'Low Priority', rate: 5, range: '1–9 sat/vB', color: 'var(--error)' },
+];
 
 // Upcoming blocks with sample transactions
 const UPCOMING_BLOCKS = [
@@ -39,7 +21,7 @@ const UPCOMING_BLOCKS = [
     label: 'Next Block',
     subtitle: '~10 min',
     txCount: 4,
-    feeRange: '50-80 sat/vB',
+    feeRange: '50+ sat/vB',
     tier: 'high',
   },
   {
@@ -47,7 +29,7 @@ const UPCOMING_BLOCKS = [
     label: 'Block +2',
     subtitle: '~20 min',
     txCount: 5,
-    feeRange: '25-50 sat/vB',
+    feeRange: '25–49 sat/vB',
     tier: 'medium',
   },
   {
@@ -55,7 +37,7 @@ const UPCOMING_BLOCKS = [
     label: 'Block +3',
     subtitle: '~30 min',
     txCount: 5,
-    feeRange: '10-25 sat/vB',
+    feeRange: '10–24 sat/vB',
     tier: 'medium',
   },
   {
@@ -63,129 +45,184 @@ const UPCOMING_BLOCKS = [
     label: 'Block +4+',
     subtitle: '1+ hour',
     txCount: 6,
-    feeRange: '1-10 sat/vB',
+    feeRange: '1–9 sat/vB',
     tier: 'low',
   },
 ];
 
+function getFeeTier(rate) {
+  if (rate >= 50) {
+    return {
+      key: 'high',
+      targetBlock: 1,
+      time: '~10 minutes',
+      color: 'var(--success)',
+      bg: 'var(--success-bg)',
+      description:
+        'Your transaction jumps to the front of the mempool queue and is likely included in the very next block.',
+    };
+  }
+  if (rate >= 25) {
+    return {
+      key: 'medium',
+      targetBlock: 2,
+      time: '~20 minutes',
+      color: 'var(--warning)',
+      bg: 'var(--warning-bg)',
+      description:
+        'Your transaction sits right behind top-paying bids and should confirm within roughly 2 blocks.',
+    };
+  }
+  if (rate >= 10) {
+    return {
+      key: 'economy',
+      targetBlock: 3,
+      time: '~30 minutes',
+      color: 'var(--warning)',
+      bg: 'var(--warning-bg)',
+      description:
+        'A balanced fee rate during moderate demand—expect confirmation in around 3 blocks.',
+    };
+  }
+  return {
+    key: 'low',
+    targetBlock: 4,
+    time: '1+ hours',
+    color: 'var(--error)',
+    bg: 'var(--error-bg)',
+    description:
+      'Your transaction waits near the back of a busy mempool. Great for non-urgent transfers or consolidations.',
+  };
+}
+
 export function FeeVisualizer() {
-  const [selectedPriority, setSelectedPriority] = useState('medium');
-  
-  const priority = PRIORITIES[selectedPriority];
-  const targetBlock = priority.targetBlock;
+  const [feeRate, setFeeRate] = useState(30);
+
+  const tier = getFeeTier(feeRate);
+  const targetBlock = tier.targetBlock;
+  const totalSats = feeRate * TYPICAL_SEGWIT_VBYTES;
 
   return (
     <div className={styles.container}>
       <Card variant="elevated" padding="large">
         <h3 className={styles.title}>How Fees Affect Confirmation Time</h3>
         <p className={styles.description}>
-          Select a fee priority to see which block your transaction will likely be included in.
+          Adjust your fee rate (sat/vB) during a busy mempool to see which upcoming block includes your transaction.
         </p>
 
-        {/* Priority Toggle Buttons */}
+        {/* Priority Preset Buttons */}
         <div className={styles.priorityButtons}>
-          {Object.entries(PRIORITIES).map(([key, config]) => (
+          {PRESETS.map((preset) => (
             <button
-              key={key}
-              className={`${styles.priorityButton} ${selectedPriority === key ? styles.selected : ''}`}
-              onClick={() => setSelectedPriority(key)}
-              style={{
-                '--priority-color': config.color,
-              }}
+              key={preset.key}
+              type="button"
+              className={`${styles.priorityButton} ${tier.key === preset.key ? styles.selected : ''}`}
+              onClick={() => setFeeRate(preset.rate)}
+              style={{ '--priority-color': preset.color }}
             >
-              <span className={styles.priorityLabel}>{config.label}</span>
-              <span className={styles.priorityFee}>{config.feeRate}</span>
+              <span className={styles.priorityLabel}>{preset.label}</span>
+              <span className={styles.priorityFee}>{preset.range}</span>
             </button>
           ))}
+        </div>
+
+        {/* Interactive Fee Rate Slider */}
+        <div className={styles.sliderRow}>
+          <div className={styles.sliderHeader}>
+            <span>Custom Fee Rate</span>
+            <strong className={styles.sliderValue}>
+              {feeRate} sat/vB (~{totalSats.toLocaleString()} sats for a 141 vB SegWit tx)
+            </strong>
+          </div>
+          <Slider min={1} max={80} value={feeRate} onChange={setFeeRate} />
         </div>
 
         {/* Status Cards */}
         <div className={styles.statusGrid}>
           <div className={styles.statusCard}>
-            <div className={styles.statusIcon} style={{ background: `${priority.color}20`, color: priority.color }}>
+            <div className={styles.statusIcon} style={{ background: tier.bg, color: tier.color }}>
               <Box size={20} />
             </div>
             <div className={styles.statusInfo}>
               <span className={styles.statusLabel}>Target Block</span>
               <span className={styles.statusValue}>
-                {targetBlock === 1 ? 'Next Block' : `Block +${targetBlock}`}
+                {targetBlock === 1 ? 'Next Block' : targetBlock >= 4 ? 'Block +4+' : `Block +${targetBlock}`}
               </span>
             </div>
           </div>
-          
+
           <div className={styles.statusCard}>
-            <div className={styles.statusIcon} style={{ background: `${priority.color}20`, color: priority.color }}>
+            <div className={styles.statusIcon} style={{ background: tier.bg, color: tier.color }}>
               <Clock size={20} />
             </div>
             <div className={styles.statusInfo}>
               <span className={styles.statusLabel}>Est. Confirmation</span>
-              <span className={styles.statusValue}>{priority.time}</span>
+              <span className={styles.statusValue}>{tier.time}</span>
             </div>
           </div>
-          
+
           <div className={styles.statusCard}>
-            <div className={styles.statusIcon} style={{ background: `${priority.color}20`, color: priority.color }}>
+            <div className={styles.statusIcon} style={{ background: tier.bg, color: tier.color }}>
               <Zap size={20} />
             </div>
             <div className={styles.statusInfo}>
-              <span className={styles.statusLabel}>Fee Rate</span>
-              <span className={styles.statusValue}>{priority.feeRate}</span>
+              <span className={styles.statusLabel}>Est. Total Fee</span>
+              <span className={styles.statusValue}>{totalSats.toLocaleString()} sats</span>
             </div>
           </div>
         </div>
 
         {/* Explanation */}
-        <motion.div 
+        <motion.div
           className={styles.explanation}
-          key={selectedPriority}
-          initial={{ opacity: 0, y: 10 }}
+          key={tier.key}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          style={{ borderColor: priority.color }}
+          style={{ borderColor: tier.color }}
         >
-          <p>{priority.description}</p>
+          <p>{tier.description}</p>
         </motion.div>
 
         {/* Blocks Visualization */}
         <div className={styles.blocksSection}>
           <div className={styles.blocksHeader}>
             <h4>Upcoming Blocks</h4>
-            <span className={styles.blocksNote}>Higher fees = earlier block</span>
+            <span className={styles.blocksNote}>Higher fee rate = earlier block</span>
           </div>
-          
+
           <div className={styles.blocksContainer}>
             {UPCOMING_BLOCKS.map((block) => {
-              const isTarget = block.id === targetBlock || (targetBlock >= 4 && block.id === 4);
+              const isTarget = block.id === targetBlock;
               const isPast = block.id < targetBlock;
-              
+
               return (
                 <motion.div
                   key={block.id}
                   className={`${styles.block} ${styles[block.tier]} ${isTarget ? styles.targetBlock : ''} ${isPast ? styles.pastBlock : ''}`}
                   initial={false}
-                  animate={{
-                    scale: isTarget ? 1.02 : 1,
-                  }}
-                  transition={{ duration: 0.3 }}
+                  animate={{ scale: isTarget ? 1.02 : 1 }}
+                  transition={{ duration: 0.25 }}
                 >
                   <div className={styles.blockHeader}>
                     <span className={styles.blockLabel}>{block.label}</span>
                     <span className={styles.blockTime}>{block.subtitle}</span>
                   </div>
-                  
+
                   <div className={styles.blockContent}>
-                    {/* Sample transactions in block */}
                     <div className={styles.blockTxs}>
                       {Array.from({ length: block.txCount }).map((_, i) => (
-                        <div 
-                          key={i} 
-                          className={`${styles.blockTx} ${isTarget && i === Math.floor(block.txCount / 2) ? styles.userTx : ''}`}
+                        <div
+                          key={i}
+                          className={`${styles.blockTx} ${
+                            isTarget && i === Math.floor(block.txCount / 2) ? styles.userTx : ''
+                          }`}
                         >
                           {isTarget && i === Math.floor(block.txCount / 2) && (
                             <motion.span
                               className={styles.youIndicator}
                               initial={{ opacity: 0, scale: 0.8 }}
                               animate={{ opacity: 1, scale: 1 }}
-                              key={selectedPriority}
+                              key={targetBlock}
                             >
                               YOU
                             </motion.span>
@@ -193,18 +230,16 @@ export function FeeVisualizer() {
                         </div>
                       ))}
                     </div>
-                    
-                    <div className={styles.blockFeeRange}>
-                      {block.feeRange}
-                    </div>
+
+                    <div className={styles.blockFeeRange}>{block.feeRange}</div>
                   </div>
 
                   {isTarget && (
-                    <motion.div 
+                    <motion.div
                       className={styles.targetIndicator}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      key={`target-${selectedPriority}`}
+                      key={`target-${targetBlock}`}
                     >
                       Your TX Here
                     </motion.div>
@@ -231,7 +266,7 @@ export function FeeVisualizer() {
         </div>
         <div className={styles.legendItem}>
           <div className={`${styles.legendColor} ${styles.legendMedium}`} />
-          <span>Medium priority</span>
+          <span>Medium / Economy</span>
         </div>
         <div className={styles.legendItem}>
           <div className={`${styles.legendColor} ${styles.legendLow}`} />

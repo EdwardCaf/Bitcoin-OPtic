@@ -217,7 +217,7 @@
   width: 56px;
   height: 56px;
   background: var(--bitcoin-orange-subtle);
-  border-radius: 0;
+  border-radius: var(--radius-full);
   color: var(--bitcoin-orange);
 }
 
@@ -435,8 +435,8 @@
 
 /* Privacy Warning */
 .privacyWarning {
-  background: rgba(255, 193, 7, 0.1);
-  border: 1px solid rgba(255, 193, 7, 0.3);
+  background: var(--warning-bg);
+  border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
   border-radius: var(--radius-lg);
   padding: var(--spacing-md);
   margin-top: var(--spacing-lg);

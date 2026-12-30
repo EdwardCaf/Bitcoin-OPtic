@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Hash, 
-  Shield, 
-  Zap, 
+import {
+  Hash,
+  Shield,
+  Zap,
   Clock,
-  ChevronRight,
   Check,
   X,
   Info
@@ -92,16 +91,16 @@ const addressTypes = [
     description: 'The newest format with Schnorr signatures. Best privacy and enables advanced smart contracts.',
     scriptType: 'Witness program v1 (Taproot)',
     pros: [
-      'Best privacy (scripts look identical)',
-      'Efficient multisig',
-      'Enables complex smart contracts'
+      'Best privacy (scripts look identical on-chain)',
+      'Lowest fees for multi-input spends & multisig',
+      'Enables complex smart contracts (Miniscript)'
     ],
     cons: [
-      'Not yet universally supported',
-      'Newer, less battle-tested',
-      'Requires updated software'
+      'Slightly larger outputs than SegWit (43 vs 31 vB)',
+      'Not yet universally supported by all exchanges',
+      'Requires updated wallet software'
     ],
-    fees: 'lowest',
+    fees: 'low',
     privacy: 'high',
     adoption: '~20%'
   }

@@ -1,16 +1,12 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
+import {
   Coins,
-  DollarSign,
   TrendingUp,
   Building2,
-  Shield,
-  ExternalLink,
-  ChevronRight,
   Info
 } from 'lucide-react';
-import { Card, Button, Badge, Accordion } from '../../common';
+import { Card, Badge } from '../../common';
 import styles from './AssetExplorer.module.css';
 
 // Example Liquid assets
@@ -20,42 +16,44 @@ const ASSETS = [
     name: 'Liquid Bitcoin',
     ticker: 'L-BTC',
     icon: '₿',
-    color: '#f97316',
+    color: 'var(--bitcoin-orange)',
+    bg: 'var(--bitcoin-orange-subtle)',
     type: 'Native',
     issuer: 'Federation Peg',
     description: 'The native asset of Liquid, pegged 1:1 with Bitcoin',
-    totalSupply: '~3,500',
-    features: ['1:1 BTC backing', 'Confidential amounts', '1-min finality'],
+    totalSupply: '~3,500+ L-BTC',
+    features: ['1:1 BTC backing', 'Confidential amounts', '~2-min finality (2 blocks)'],
   },
   {
     id: 'usdt',
     name: 'Tether USD',
     ticker: 'USDt',
     icon: '$',
-    color: '#22c55e',
+    color: 'var(--success)',
+    bg: 'var(--success-bg)',
     type: 'Stablecoin',
     issuer: 'Tether',
     description: 'USD-backed stablecoin issued on Liquid',
-    totalSupply: '~2.5B',
-    features: ['USD backing', 'Fast settlement', 'Exchange support'],
+    totalSupply: 'Tens of millions (Liquid)',
+    features: ['USD backing', 'Fast settlement', 'Exchange & swap support'],
   },
   {
     id: 'jpy',
     name: 'Japan Yen Token',
     ticker: 'JPYS',
     icon: '¥',
-    color: '#ec4899',
+    color: 'var(--node)',
+    bg: 'var(--node-bg)',
     type: 'Stablecoin',
     issuer: 'Crypto Garage',
     description: 'Japanese Yen stablecoin for Asian markets',
-    totalSupply: '~500M',
+    totalSupply: 'Issuer-managed',
     features: ['JPY backing', 'Regulated issuer', 'Fast settlement'],
   },
 ];
 
 export function AssetExplorer() {
   const [selectedAsset, setSelectedAsset] = useState(ASSETS[0]);
-  const [showDetails, setShowDetails] = useState(false);
 
   return (
     <div className={styles.container}>
@@ -80,19 +78,16 @@ export function AssetExplorer() {
             <motion.button
               key={asset.id}
               className={`${styles.assetCard} ${selectedAsset.id === asset.id ? styles.selected : ''}`}
-              onClick={() => {
-                setSelectedAsset(asset);
-                setShowDetails(true);
-              }}
+              onClick={() => setSelectedAsset(asset)}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               style={{
                 borderColor: selectedAsset.id === asset.id ? asset.color : 'transparent',
               }}
             >
-              <div 
+              <div
                 className={styles.assetIcon}
-                style={{ backgroundColor: `${asset.color}20`, color: asset.color }}
+                style={{ backgroundColor: asset.bg, color: asset.color }}
               >
                 {asset.icon}
               </div>

@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { LessonLayout } from "../components/layout";
-import { Card, Accordion, Badge, ResourceLinkCard } from "../components/common";
+import { Card, ResourceLinkCard } from "../components/common";
 import { useLessonSection } from '../hooks/useLessonSection';
 import {
   Bitcoin,
@@ -238,8 +238,8 @@ function UnderstandingBitcoinSection() {
             <span className={styles.factLabel}>Max supply</span>
           </div>
           <div className={styles.fact}>
-            <span className={styles.factValue}>~15k</span>
-            <span className={styles.factLabel}>Nodes worldwide</span>
+            <span className={styles.factValue}>~20k+</span>
+            <span className={styles.factLabel}>Reachable nodes</span>
           </div>
         </div>
       </div>

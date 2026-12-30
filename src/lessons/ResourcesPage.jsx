@@ -617,6 +617,14 @@ export function ResourcesPage() {
           A curated collection of Bitcoin-only wallets, hardware, node software,
           exchanges, educational content, and tools.
         </p>
+
+        <nav className={styles.categoryNav} aria-label="Jump to resource category">
+          {sectionKeys.map((key) => (
+            <a key={key} href={`#${key}`} className={styles.categoryPill}>
+              {RESOURCES[key].title}
+            </a>
+          ))}
+        </nav>
       </motion.section>
 
       {/* Resource Sections */}

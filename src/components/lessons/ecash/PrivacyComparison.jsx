@@ -1,16 +1,15 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { 
+import {
   Shield,
   AlertTriangle,
   CheckCircle,
   XCircle,
   Bitcoin,
   Zap,
-  Coins,
-  Info
+  Coins
 } from 'lucide-react';
-import { Card, Badge, Accordion } from '../../common';
+import { Card, Badge } from '../../common';
 import styles from './PrivacyComparison.module.css';
 
 const LAYERS = [
@@ -18,7 +17,7 @@ const LAYERS = [
     id: 'bitcoin',
     name: 'Bitcoin',
     icon: Bitcoin,
-    color: '#f7931a',
+    color: 'var(--bitcoin-orange)',
     privacy: 'low',
     properties: {
       addressReuse: 'Visible on chain',
@@ -28,39 +27,39 @@ const LAYERS = [
       graphAnalysis: 'Vulnerable to chain analysis'
     },
     rating: 2,
-    description: 'All transactions permanently recorded on public blockchain'
+    description: 'All transactions are permanently recorded on the public blockchain'
   },
   {
     id: 'lightning',
     name: 'Lightning',
     icon: Zap,
-    color: '#ffc107',
+    color: 'var(--warning)',
     privacy: 'medium',
     properties: {
       addressReuse: 'Not on blockchain',
-      amounts: 'Hidden from intermediate nodes',
+      amounts: 'Hidden from public; routers see forwarded amounts',
       timing: 'No public timestamps',
       participants: 'Sender/receiver hidden via onion routing',
       graphAnalysis: 'Channel opens/closes visible on-chain'
     },
     rating: 4,
-    description: 'Off-chain payments with onion routing for better privacy'
+    description: 'Off-chain payments with onion routing for strong everyday privacy'
   },
   {
     id: 'ecash',
     name: 'eCash',
     icon: Coins,
-    color: '#22c55e',
+    color: 'var(--success)',
     privacy: 'high',
     properties: {
       addressReuse: 'No addresses',
-      amounts: 'Denominations hide amounts',
-      timing: 'No timing correlation',
-      participants: 'Completely unlinkable',
-      graphAnalysis: 'No transaction graph exists'
+      amounts: 'Power-of-2 denominations obscure amounts',
+      timing: 'Unlinkable tokens (avoid instant mint-to-melt)',
+      participants: 'Cryptographically unlinkable to the mint',
+      graphAnalysis: 'No public transaction graph exists'
     },
     rating: 5,
-    description: 'Near-perfect privacy via blind signatures, mint cannot track users'
+    description: 'Strong privacy via blind signatures—the mint cannot link your deposits to your spending'
   }
 ];
 
@@ -132,7 +131,7 @@ export function PrivacyComparison() {
                   selectedLayer === layer.id ? styles.active : ''
                 }`}
                 style={{
-                  borderColor: selectedLayer === layer.id ? layer.color : 'var(--border-color)'
+                  borderColor: selectedLayer === layer.id ? layer.color : 'var(--border-subtle)'
                 }}
                 onClick={() => setSelectedLayer(layer.id)}
                 whileHover={{ scale: 1.02 }}
@@ -276,10 +275,13 @@ function isNegativeProperty(value) {
   const lowerValue = value.toLowerCase();
   // Check for 'linkable' but not 'unlinkable'
   const hasLinkable = lowerValue.includes('linkable') && !lowerValue.includes('unlinkable');
-  // Check for 'public' but not 'no public'
-  const hasPublic = lowerValue.includes('public') && !lowerValue.includes('no public');
-  return lowerValue.includes('visible') || 
-         hasPublic || 
+  // Check for 'public' but not 'no public' or 'hidden from public'
+  const hasPublic =
+    lowerValue.includes('public') &&
+    !lowerValue.includes('no public') &&
+    !lowerValue.includes('hidden from public');
+  return lowerValue.includes('visible') ||
+         hasPublic ||
          lowerValue.includes('vulnerable') ||
          hasLinkable;
 }

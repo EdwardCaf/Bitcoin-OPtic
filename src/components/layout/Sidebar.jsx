@@ -160,13 +160,10 @@ export function Sidebar({ isOpen, onClose }) {
 
             <div className={styles.footer}>
               <p className={styles.footerText}>
-                Nothing stated is finanical advice.
+                Educational only &middot; Not financial advice
               </p>
               <p className={styles.footerText}>
-                Created by Edward Cafarella
-              </p>
-              <p className={styles.footerText}>
-                Est. Block 930039
+                Created by Edward Cafarella &middot; Block 930039
               </p>
             </div>
           </div>

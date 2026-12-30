@@ -1,32 +1,41 @@
 import { useState } from 'react';
-import { 
+import {
   ArrowRight,
   ArrowLeft,
   Clock,
   Users,
   EyeOff,
   Shield,
-  Shuffle
+  Shuffle,
+  CheckCircle2,
+  ChevronRight,
+  RotateCcw
 } from 'lucide-react';
-import { Card, Accordion } from '../../common';
+import { Card, Accordion, Button } from '../../common';
 import styles from './PegVisualizer.module.css';
 
 const PEG_IN_STEPS = [
-  { id: 1, title: 'Send BTC', description: 'Send BTC to the federation\'s multisig address' },
-  { id: 2, title: 'Wait 102 blocks', description: '~17 hours for confirmations' },
-  { id: 3, title: 'Receive L-BTC', description: 'Federation mints L-BTC 1:1' },
+  { id: 1, title: 'Send BTC', description: 'Send BTC to the federation’s 11-of-15 multisig address' },
+  { id: 2, title: 'Wait 102 blocks', description: '~17 hours of Bitcoin confirmations prevent reorg risk' },
+  { id: 3, title: 'Receive L-BTC', description: 'Federation verifies the proof and mints 1:1 L-BTC' },
 ];
 
 const PEG_OUT_STEPS = [
-  { id: 1, title: 'Burn L-BTC', description: 'Send L-BTC to peg-out address' },
-  { id: 2, title: 'Federation signs', description: 'Verifies and creates BTC tx' },
-  { id: 3, title: 'Receive BTC', description: '~2 min + BTC confirmations' },
+  { id: 1, title: 'Swap or Burn L-BTC', description: 'Everyday users use atomic swaps (Boltz, SideSwap) or exchanges; only Federation members peg-out directly' },
+  { id: 2, title: 'Verification & Signing', description: 'Swap counterparty or 11-of-15 federation functionaries sign the mainchain BTC transaction' },
+  { id: 3, title: 'Receive BTC', description: 'BTC arrives on mainchain (~2 min Liquid finality + Bitcoin confirmations)' },
 ];
 
 export function PegVisualizer() {
   const [direction, setDirection] = useState('in');
+  const [activeStep, setActiveStep] = useState(1);
 
   const steps = direction === 'in' ? PEG_IN_STEPS : PEG_OUT_STEPS;
+
+  const handleDirectionChange = (nextDir) => {
+    setDirection(nextDir);
+    setActiveStep(1);
+  };
 
   return (
     <div className={styles.container}>
@@ -41,33 +50,58 @@ export function PegVisualizer() {
                 {direction === 'in' ? 'Peg-In' : 'Peg-Out'} Process
               </h3>
               <p className={styles.subtitle}>
-                {direction === 'in' 
-                  ? 'Move BTC from Bitcoin to Liquid'
-                  : 'Move L-BTC from Liquid to Bitcoin'}
+                {direction === 'in'
+                  ? 'Move BTC from Bitcoin to Liquid (click steps to walk through)'
+                  : 'Move L-BTC from Liquid back to Bitcoin (via swap or federation)'}
               </p>
             </div>
+          </div>
+
+          <div className={styles.stepControls}>
+            {activeStep < steps.length ? (
+              <Button
+                variant="secondary"
+                size="small"
+                icon={<ChevronRight size={14} />}
+                iconPosition="right"
+                onClick={() => setActiveStep((s) => Math.min(s + 1, steps.length))}
+              >
+                Next Step
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="small"
+                icon={<RotateCcw size={14} />}
+                onClick={() => setActiveStep(1)}
+              >
+                Replay
+              </Button>
+            )}
           </div>
         </div>
 
         {/* Direction Toggle */}
         <div className={styles.directionToggle}>
           <button
+            type="button"
             className={`${styles.toggleBtn} ${direction === 'in' ? styles.active : ''}`}
-            onClick={() => setDirection('in')}
+            onClick={() => handleDirectionChange('in')}
           >
             <ArrowRight size={16} />
             <span>Peg-In</span>
           </button>
           <button
+            type="button"
             className={`${styles.toggleBtn} ${direction === 'out' ? styles.active : ''}`}
-            onClick={() => setDirection('out')}
+            onClick={() => handleDirectionChange('out')}
           >
             <ArrowLeft size={16} />
             <span>Peg-Out</span>
           </button>
         </div>
 
-        {/* Simple Flow Diagram */}
+        {/* Interactive Flow Diagram */}
         <div className={styles.flowDiagram}>
           {/* Source Chain */}
           <div className={`${styles.chainBox} ${direction === 'in' ? styles.bitcoin : styles.liquid}`}>
@@ -84,24 +118,32 @@ export function PegVisualizer() {
             </div>
           </div>
 
-          {/* Arrow and Steps */}
+          {/* Arrow and Interactive Steps */}
           <div className={styles.flowSteps}>
             <div className={styles.flowArrow}>
               <ArrowRight size={20} />
             </div>
             <div className={styles.stepsContainer}>
-              {steps.map((step, index) => (
-                <div key={step.id} className={styles.stepItem}>
-                  <div className={styles.stepNumber}>{step.id}</div>
-                  <div className={styles.stepContent}>
-                    <span className={styles.stepTitle}>{step.title}</span>
-                    <span className={styles.stepDesc}>{step.description}</span>
-                  </div>
-                  {index < steps.length - 1 && (
-                    <div className={styles.stepConnector} />
-                  )}
-                </div>
-              ))}
+              {steps.map((step) => {
+                const isDone = step.id < activeStep;
+                const isCurrent = step.id === activeStep;
+                return (
+                  <button
+                    key={step.id}
+                    type="button"
+                    onClick={() => setActiveStep(step.id)}
+                    className={`${styles.stepItem} ${isCurrent ? styles.stepCurrent : ''} ${isDone ? styles.stepDone : ''}`}
+                  >
+                    <div className={styles.stepNumber}>
+                      {isDone ? <CheckCircle2 size={14} /> : step.id}
+                    </div>
+                    <div className={styles.stepContent}>
+                      <span className={styles.stepTitle}>{step.title}</span>
+                      <span className={styles.stepDesc}>{step.description}</span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
             <div className={styles.flowArrow}>
               <ArrowRight size={20} />
@@ -109,7 +151,11 @@ export function PegVisualizer() {
           </div>
 
           {/* Destination Chain */}
-          <div className={`${styles.chainBox} ${direction === 'in' ? styles.liquid : styles.bitcoin}`}>
+          <div
+            className={`${styles.chainBox} ${direction === 'in' ? styles.liquid : styles.bitcoin} ${
+              activeStep === steps.length ? styles.chainComplete : ''
+            }`}
+          >
             <div className={styles.chainIcon}>
               {direction === 'in' ? 'L' : '₿'}
             </div>
@@ -127,16 +173,20 @@ export function PegVisualizer() {
         {/* Federation Note */}
         <div className={styles.federationNote}>
           <Users size={16} />
-          <span>Managed by 11-of-15 federation multisig</span>
+          <span>
+            {direction === 'in'
+              ? 'Secured by 11-of-15 federation functionaries (block signers)'
+              : 'Direct peg-outs are restricted to Federation members; everyday users exit via atomic swaps (Boltz, SideSwap) or exchanges'}
+          </span>
         </div>
 
         {/* Time Info */}
         <div className={styles.timeInfo}>
           <Clock size={16} />
           <span>
-            {direction === 'in' 
-              ? 'Total time: ~17 hours (102 Bitcoin confirmations)'
-              : 'Total time: ~2 minutes + Bitcoin confirmations'}
+            {direction === 'in'
+              ? 'Direct peg-in: ~17 hours (102 Bitcoin confirmations) — or minutes via atomic swap'
+              : 'Atomic swap / exchange exit: minutes + Bitcoin confirmation time'}
           </span>
         </div>
       </Card>

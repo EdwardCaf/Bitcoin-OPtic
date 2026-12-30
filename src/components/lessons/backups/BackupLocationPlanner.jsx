@@ -5,7 +5,6 @@ import {
   CheckCircle,
   FileKey,
   Home,
-  LockKeyhole,
   MapPin,
   ShieldCheck,
   Users,
@@ -39,7 +38,7 @@ const plans = [
     id: "device-separated",
     name: "Device separated",
     summary: "Bank holds hardware only.",
-    ratings: { disaster: "Strong", theft: "Strong", inheritance: "Weak" },
+    ratings: { disaster: "Strong", theft: "Better", inheritance: "Weak" },
     locations: {
       home: ["Seed backup"],
       bank: ["Hardware wallet"],
@@ -47,13 +46,13 @@ const plans = [
       executor: [],
     },
     lesson:
-      "A safe deposit box can hold a hardware wallet or encrypted SD backup, but not plaintext seed words. The seed remains outside third-party custody.",
+      "A safe deposit box can hold a hardware wallet or encrypted SD backup, but not plaintext seed words. Note that in single-sig, a plaintext seed at home is still vulnerable to burglary unless protected by a passphrase or multisig.",
   },
   {
     id: "inheritance",
     name: "Inheritance-aware",
     summary: "Designed for discovery.",
-    ratings: { disaster: "Strong", theft: "Strong", inheritance: "Strong" },
+    ratings: { disaster: "Strong", theft: "Better", inheritance: "Strong" },
     locations: {
       home: ["Seed backup"],
       bank: ["Hardware wallet"],
@@ -61,7 +60,7 @@ const plans = [
       executor: ["Sealed instructions"],
     },
     lesson:
-      "Heirs do not need every secret today. They need to know the plan exists, where to start, and who can help safely.",
+      "Heirs do not need every secret today. They need to know the plan exists, where to start, and who can help safely. Pair with a passphrase or 2-of-3 multisig for strong physical theft resistance.",
   },
 ];
 

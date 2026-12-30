@@ -117,10 +117,16 @@
   .txFlow {
     flex-direction: column;
   }
-  
+
+  .txInputs,
+  .txOutputs {
+    width: 100%;
+  }
+
   .txArrow {
     transform: rotate(90deg);
     align-self: center;
+    padding: var(--spacing-xs) 0;
   }
 }
 

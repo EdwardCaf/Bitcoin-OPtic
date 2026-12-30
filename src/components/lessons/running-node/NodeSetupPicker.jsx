@@ -58,6 +58,8 @@ export function NodeSetupPicker() {
             return (
               <button
                 key={setup.id}
+                type="button"
+                aria-pressed={selectedSetup.id === setup.id}
                 className={`${styles.option} ${selectedSetup.id === setup.id ? styles.selected : ""}`}
                 onClick={() => setSelectedSetup(setup)}
               >

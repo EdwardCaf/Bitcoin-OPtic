@@ -11,7 +11,7 @@ import {
   Copy,
   Check
 } from 'lucide-react';
-import { Card, Button, Badge, Accordion } from '../../common';
+import { Card, Button, Badge } from '../../common';
 import styles from './KeyPairGenerator.module.css';
 
 // Simulated key generation (for educational purposes only)
@@ -25,51 +25,55 @@ function generatePrivateKey() {
 }
 
 function derivePublicKey(privateKey) {
-  // Simulated - in reality this uses elliptic curve cryptography
+  // Simulated 33-byte compressed public key (02/03 prefix used by modern Bitcoin wallets)
   const chars = '0123456789abcdef';
-  let key = '04'; // Uncompressed public key prefix
-  // Create deterministic-looking but fake derivation
-  for (let i = 0; i < 128; i++) {
-    const seed = parseInt(privateKey.substr(i % 60, 4), 16);
+  const parity = parseInt(privateKey.slice(-1), 16) % 2 === 0 ? '02' : '03';
+  let key = parity;
+  for (let i = 0; i < 64; i++) {
+    const seed = parseInt(privateKey.slice(i % 60, (i % 60) + 4), 16);
     key += chars[(seed + i * 7) % 16];
   }
   return key;
 }
 
 function deriveAddress(publicKey, type = 'p2pkh') {
-  const chars = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-  const hexChars = '0123456789abcdef';
-  
+  const base58Chars = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  const bech32Chars = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+
   switch (type) {
     case 'p2pkh': {
       let address = '1';
       for (let i = 0; i < 33; i++) {
-        const seed = parseInt(publicKey.substr(i * 2, 4), 16);
-        address += chars[(seed + i * 3) % chars.length];
+        const idx = (i * 2) % 60;
+        const seed = parseInt(publicKey.slice(idx, idx + 4), 16);
+        address += base58Chars[(seed + i * 3) % base58Chars.length];
       }
       return address;
     }
     case 'p2sh': {
       let address = '3';
       for (let i = 0; i < 33; i++) {
-        const seed = parseInt(publicKey.substr(i * 2 + 10, 4), 16);
-        address += chars[(seed + i * 5) % chars.length];
+        const idx = (i * 2 + 10) % 60;
+        const seed = parseInt(publicKey.slice(idx, idx + 4), 16);
+        address += base58Chars[(seed + i * 5) % base58Chars.length];
       }
       return address;
     }
     case 'bech32': {
       let address = 'bc1q';
       for (let i = 0; i < 38; i++) {
-        const seed = parseInt(publicKey.substr(i * 2, 4), 16);
-        address += hexChars[(seed + i * 2) % 16];
+        const idx = (i * 2) % 60;
+        const seed = parseInt(publicKey.slice(idx, idx + 4), 16);
+        address += bech32Chars[(seed + i * 2) % bech32Chars.length];
       }
       return address;
     }
     case 'taproot': {
       let address = 'bc1p';
       for (let i = 0; i < 58; i++) {
-        const seed = parseInt(publicKey.substr(i % 100, 4), 16);
-        address += hexChars[(seed + i * 4) % 16];
+        const idx = i % 60;
+        const seed = parseInt(publicKey.slice(idx, idx + 4), 16);
+        address += bech32Chars[(seed + i * 4) % bech32Chars.length];
       }
       return address;
     }

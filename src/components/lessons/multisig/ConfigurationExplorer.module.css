@@ -152,7 +152,7 @@
   width: 24px;
   height: 12px;
   background: var(--bg-tertiary);
-  border-radius: 0;
+  border-radius: var(--radius-sm);
 }
 
 .meterBar.active {

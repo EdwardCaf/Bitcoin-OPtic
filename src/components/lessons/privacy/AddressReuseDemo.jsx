@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Eye, 
+import { motion } from 'framer-motion';
+import {
+  Eye,
   EyeOff,
   AlertTriangle,
   Check,
@@ -11,14 +11,14 @@ import {
   Building,
   ShoppingCart
 } from 'lucide-react';
-import { Card, Button, Badge, Accordion } from '../../common';
+import { Card, Button, Badge } from '../../common';
 import styles from './AddressReuseDemo.module.css';
 
 const generateAddress = () => {
-  const chars = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  const bech32Chars = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
   let address = 'bc1q';
   for (let i = 0; i < 38; i++) {
-    address += chars[Math.floor(Math.random() * chars.length)];
+    address += bech32Chars[Math.floor(Math.random() * bech32Chars.length)];
   }
   return address;
 };

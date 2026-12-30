@@ -9,7 +9,7 @@ import {
   Unlock,
   Info
 } from 'lucide-react';
-import { Card, Button, Badge, Accordion } from '../../common';
+import { Card, Badge } from '../../common';
 import styles from './ConfidentialTxDemo.module.css';
 
 // Sample transaction data
@@ -72,15 +72,22 @@ export function ConfidentialTxDemo() {
               <span className={styles.modeSubtext}>Like Bitcoin</span>
             </button>
             
-            <div className={styles.toggleSwitch} onClick={() => setIsConfidential(!isConfidential)}>
-              <motion.div 
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isConfidential}
+              aria-label="Toggle confidential transaction mode"
+              className={styles.toggleSwitch}
+              onClick={() => setIsConfidential(!isConfidential)}
+            >
+              <motion.div
                 className={styles.toggleKnob}
                 animate={{ x: isConfidential ? 40 : 0 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               >
                 {isConfidential ? <Lock size={16} /> : <Unlock size={16} />}
               </motion.div>
-            </div>
+            </button>
             
             <button
               className={`${styles.modeButton} ${isConfidential ? styles.active : ''}`}
@@ -95,10 +102,10 @@ export function ConfidentialTxDemo() {
 
         {/* Transaction Visualization */}
         <div className={styles.txContainer}>
-          <motion.div 
+          <motion.div
             className={styles.txCard}
-            animate={{
-              borderColor: isConfidential ? '#14b8a6' : '#f97316',
+            style={{
+              borderColor: isConfidential ? 'var(--exchange)' : 'var(--bitcoin-orange)',
             }}
           >
             <div className={styles.txHeader}>
@@ -171,12 +178,10 @@ export function ConfidentialTxDemo() {
               </div>
             </div>
 
-            {/* Fee */}
+            {/* Fee (always public on Liquid) */}
             <div className={styles.txFooter}>
-              <span>Transaction Fee:</span>
-              <span className={isConfidential ? styles.hidden : ''}>
-                {'0.001 L-BTC'}
-              </span>
+              <span>Transaction Fee (always public):</span>
+              <span>0.001 L-BTC</span>
             </div>
           </motion.div>
         </div>
@@ -199,7 +204,7 @@ export function ConfidentialTxDemo() {
             </div>
             <div className={styles.visibilityItem}>
               <div className={`${styles.visIcon} ${styles.visible}`}>
-                {isConfidential ? <Eye size={16} /> : <Eye size={16} />}
+                <Eye size={16} />
               </div>
               <span>Fee amount</span>
             </div>

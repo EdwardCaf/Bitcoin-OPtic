@@ -257,7 +257,7 @@
   width: 14px;
   height: 14px;
   background: var(--accent-fill);
-  border-radius: 0;
+  border-radius: var(--radius-full);
   color: var(--accent-ink);
   font-size: 9px;
   font-weight: bold;
@@ -293,7 +293,7 @@
 }
 
 .feeOutput .outputIcon {
-  background: rgba(255, 193, 7, 0.1);
+  background: var(--warning-bg);
   color: var(--warning);
 }
 

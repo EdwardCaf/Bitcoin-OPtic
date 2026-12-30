@@ -6,8 +6,8 @@ function formatBTC(sats) {
   return (sats / 100000000).toFixed(8).replace(/\.?0+$/, '');
 }
 
-// Static sample transaction data
-// Fee calculation: 10 + (2 inputs × 148) + (2 outputs × 34) = 374 vBytes × 10 sat/vB = 3,740 sats
+// Static sample Native SegWit (P2WPKH) transaction
+// vSize: 10.5 + (2 inputs × 68) + (2 outputs × 31) ≈ 209 vB × 10 sat/vB = 2,090 sats
 const SAMPLE_TRANSACTION = {
   inputs: [
     { id: 'utxo-1', amount: 50000000, label: 'Payment from Alice' },
@@ -15,9 +15,10 @@ const SAMPLE_TRANSACTION = {
   ],
   outputs: {
     recipient: { name: 'Bob', amount: 60000000 },
-    change: { amount: 19996260 }
+    change: { amount: 19997910 }
   },
-  fee: 3740,
+  vSize: 209,
+  fee: 2090,
   feeRate: 10
 };
 
@@ -50,7 +51,7 @@ function OutputItem({ icon: Icon, label, amount, variant }) {
 }
 
 export function TransactionBuilder() {
-  const { inputs, outputs, fee, feeRate } = SAMPLE_TRANSACTION;
+  const { inputs, outputs, fee, feeRate, vSize } = SAMPLE_TRANSACTION;
   const inputTotal = inputs.reduce((sum, input) => sum + input.amount, 0);
 
   return (
@@ -115,7 +116,7 @@ export function TransactionBuilder() {
             <span className={styles.summaryHighlight}>- {formatBTC(outputs.recipient.amount)} BTC</span>
           </div>
           <div className={styles.summaryRow}>
-            <span>Fee ({feeRate} sat/vB):</span>
+            <span>Fee ({feeRate} sat/vB × {vSize} vB SegWit):</span>
             <span>- {fee.toLocaleString()} sats</span>
           </div>
           <div className={`${styles.summaryRow} ${styles.summaryTotal}`}>

@@ -1,59 +1,68 @@
 .footerContact {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--spacing-md);
-  padding: var(--spacing-xl) 0;
+  padding: var(--spacing-xl) 0 var(--spacing-lg);
   border-top: 1px solid var(--border-subtle);
 }
 
 .footerLinks {
   display: flex;
-  gap: var(--spacing-lg);
+  gap: var(--spacing-xs);
   flex-wrap: wrap;
-  justify-content: center;
 }
 
 .footerLabel {
   font-size: var(--text-sm);
   color: var(--text-muted);
-  text-transform: none;
-  letter-spacing: normal;
+  font-weight: 500;
   font-family: var(--font-sans);
 }
 
 .footerLink {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-sm) var(--spacing-md);
+  gap: 8px;
+  padding: 6px 12px;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border: none;
+  border-radius: var(--radius-full);
   text-decoration: none;
   color: var(--text-secondary);
   font-size: var(--text-sm);
   font-family: var(--font-sans);
-  transition: background-color var(--transition-base), border-color var(--transition-base), color var(--transition-base);
-  min-height: 44px;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+  min-height: 36px;
 }
 
 .footerLink:hover {
-  border-color: var(--border-subtle);
-  background: var(--bg-tertiary);
+  background: var(--bg-hover);
   color: var(--text-primary);
-  box-shadow: none;
 }
 
 .footerLink svg {
-  color: var(--text-secondary);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.footerLink:hover svg {
+  color: var(--text-primary);
 }
 
 .emailText {
-  color: var(--text-primary);
+  color: inherit;
 }
 
 button.footerLink {
   cursor: pointer;
   font-family: var(--font-sans);
+}
+
+@media (max-width: 600px) {
+  .footerContact {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

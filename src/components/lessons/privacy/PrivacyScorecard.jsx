@@ -26,13 +26,13 @@ const practices = [
   },
   {
     id: 'coinjoin',
-    title: 'Use CoinJoin or mixing services',
-    description: 'Break transaction links by mixing your coins with others.',
+    title: 'Use CoinJoin, PayJoin, or privacy-enhancing tools',
+    description: 'Break deterministic transaction links by collaborating with other users.',
     weight: 20,
     tips: [
-      'Use Wasabi Wallet for automated CoinJoin',
-      'Multiple rounds of mixing provide better privacy',
-      'Mix coins before making sensitive purchases'
+      'Explore decentralized CoinJoin (JoinMarket) or community coordinators',
+      'Use PayJoin (BIP78) when supported to break common-input heuristics',
+      'Never consolidate post-mix UTXOs back together'
     ]
   },
   {
@@ -74,9 +74,9 @@ const practices = [
     description: 'Limit how much personal info is linked to your Bitcoin.',
     weight: 20,
     tips: [
-      'Consider peer-to-peer exchanges like Bisq or HodlHodl',
-      'Use Bitcoin ATMs for small amounts (check privacy policies)',
-      'Accept Bitcoin as payment for goods/services'
+      'Consider peer-to-peer markets like Bisq 2, RoboSats, or Hodl Hodl',
+      'Earn Bitcoin directly for goods, services, or freelance work',
+      'Note that most Bitcoin ATMs now require ID verification—always check first'
     ]
   },
   {
@@ -174,8 +174,23 @@ export function PrivacyScorecard() {
             <div key={practice.id} className={styles.practiceItem}>
               <div className={styles.practiceMain}>
                 <button
+                  type="button"
+                  aria-label={`Mark "${practice.title}" as ${
+                    scores[practice.id] === 'yes'
+                      ? 'not followed'
+                      : scores[practice.id] === 'no'
+                        ? 'unset'
+                        : 'followed'
+                  }`}
+                  title={
+                    scores[practice.id] === 'yes'
+                      ? 'Following (click to mark Not Following)'
+                      : scores[practice.id] === 'no'
+                        ? 'Not following (click to clear)'
+                        : 'Click to mark Following'
+                  }
                   className={`${styles.practiceToggle} ${
-                    scores[practice.id] === 'yes' ? styles.yes : 
+                    scores[practice.id] === 'yes' ? styles.yes :
                     scores[practice.id] === 'no' ? styles.no : ''
                   }`}
                   onClick={() => toggleScore(practice.id)}
@@ -198,6 +213,9 @@ export function PrivacyScorecard() {
                 </div>
                 
                 <button
+                  type="button"
+                  aria-label={`Toggle tips for ${practice.title}`}
+                  aria-expanded={expandedTip === practice.id}
                   className={`${styles.tipToggle} ${expandedTip === practice.id ? styles.expanded : ''}`}
                   onClick={() => setExpandedTip(expandedTip === practice.id ? null : practice.id)}
                 >

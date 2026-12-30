@@ -1,14 +1,13 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  GitFork, 
-  CheckCircle2, 
-  XCircle,
+import { motion } from 'framer-motion';
+import {
+  GitFork,
+  CheckCircle2,
   ArrowRight,
   Box,
   RotateCcw
 } from 'lucide-react';
-import { Card, Button, Badge, Accordion } from '../../common';
+import { Card, Button, Badge } from '../../common';
 import styles from './ConsensusDemo.module.css';
 
 const initialChain = [
@@ -36,34 +35,41 @@ export function ConsensusDemo() {
   
   const extendMainChain = () => {
     if (!hasFork || resolved) return;
-    
-    const newBlock = {
-      id: mainChain.length + 1,
-      label: `Block ${102 + mainChain.length - 2}`,
-      hash: '0000...' + Math.random().toString(16).slice(2, 5)
-    };
-    setMainChain([...mainChain, newBlock]);
-    
-    // Check if main chain wins
-    if (mainChain.length >= forkChain.length + 3) {
+
+    const nextMain = [
+      ...mainChain,
+      {
+        id: mainChain.length + 1,
+        label: `Block ${102 + mainChain.length - 2}`,
+        hash: '0000...' + Math.random().toString(16).slice(2, 5)
+      }
+    ];
+    setMainChain(nextMain);
+
+    // Main chain starts with 2 common blocks (100, 101) + fork tip; wins when 2 blocks ahead
+    const mainPostFork = nextMain.length - 2;
+    if (mainPostFork >= forkChain.length + 2) {
       setResolved(true);
       setWinner('main');
     }
   };
-  
+
   const extendForkChain = () => {
     if (!hasFork || resolved) return;
-    
-    const newBlock = {
-      id: 'f' + (forkChain.length + 1),
-      label: `Block ${102 + forkChain.length}'`,
-      hash: '0000...' + Math.random().toString(16).slice(2, 5),
-      isFork: true
-    };
-    setForkChain([...forkChain, newBlock]);
-    
-    // Check if fork wins
-    if (forkChain.length >= mainChain.length - 1) {
+
+    const nextFork = [
+      ...forkChain,
+      {
+        id: 'f' + (forkChain.length + 1),
+        label: `Block ${102 + forkChain.length}'`,
+        hash: '0000...' + Math.random().toString(16).slice(2, 5),
+        isFork: true
+      }
+    ];
+    setForkChain(nextFork);
+
+    const mainPostFork = mainChain.length - 2;
+    if (nextFork.length >= mainPostFork + 2) {
       setResolved(true);
       setWinner('fork');
     }
@@ -110,6 +116,7 @@ export function ConsensusDemo() {
             <span className={styles.chainLabel}>
               Main Chain
               {winner === 'main' && <Badge variant="success" size="small">Winner</Badge>}
+              {winner === 'fork' && <Badge variant="error" size="small">Orphaned</Badge>}
             </span>
             <div className={styles.chain}>
               {mainChain.map((block, i) => (

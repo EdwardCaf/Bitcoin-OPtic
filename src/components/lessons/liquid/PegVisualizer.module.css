@@ -113,13 +113,17 @@
 .chainBox .chainIcon {
   width: 40px;
   height: 40px;
-  border-radius: 0;
+  border-radius: var(--radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  font-size: var(--font-size-lg);
+  font-size: var(--text-lg);
   color: var(--text-inverse);
+}
+
+.chainComplete {
+  box-shadow: var(--shadow-md);
 }
 
 .chainBox.bitcoin .chainIcon {
@@ -171,25 +175,54 @@
   border: 1px dashed var(--border-medium);
 }
 
-.stepItem {
+.stepControls {
   display: flex;
   align-items: center;
+}
+
+.stepItem {
+  display: flex;
+  align-items: flex-start;
   gap: var(--spacing-sm);
   position: relative;
+  width: 100%;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.stepItem:hover {
+  background: var(--bg-tertiary);
+}
+
+.stepCurrent {
+  background: var(--bg-primary);
+  border-color: var(--bitcoin-orange);
+  box-shadow: var(--shadow-sm);
+}
+
+.stepDone .stepNumber {
+  background: var(--success);
+  color: var(--text-inverse);
 }
 
 .stepNumber {
   width: 24px;
   height: 24px;
-  border-radius: 0;
+  border-radius: var(--radius-full);
   background: var(--accent-fill);
   color: var(--accent-ink);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--font-size-xs);
+  font-size: var(--text-xs);
   font-weight: 600;
   flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .stepContent {
@@ -281,22 +314,6 @@
   
   .stepsContainer {
     width: 100%;
-  }
-  
-  .toggleBtn span {
-    display: none;
-  }
-  
-  .toggleBtn::after {
-    content: 'In';
-  }
-  
-  .toggleBtn:last-child::after {
-    content: 'Out';
-  }
-  
-  .toggleBtn span {
-    display: inline;
   }
 }
 
